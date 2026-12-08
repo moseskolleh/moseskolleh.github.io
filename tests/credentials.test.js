@@ -35,14 +35,21 @@ function assert(cond, msg) {
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const check = content.checkCertifications;
 const withUrl = (url) => { const c = clone(profile.certifications); c[1].verifyUrl = url; return c; };
+// The certificate pages the accepting cases use, as if someone had opened
+// them and listed them in LINKS: none is real, so none is in the real list.
+const opened = Object.assign({}, content.LINKS, ...[
+    'https://www.coursera.org/account/accomplishments/professional-cert/ABC123',
+    'https://coursera.org/verify/professional-cert/ABC123',
+    'https://credentials.corporatefinanceinstitute.com/abc-123'
+].map(u => ({ [u]: 'a test certificate' })));
 
 // --- The validator ------------------------------------------------------------
 {
     assert(check(profile.certifications).length === 0, 'Validate: the certificates as they are pass');
     assert(profile.certifications.every(c => !('verifyUrl' in c) || c.verifyUrl), 'Validate: a certificate has a verifyUrl or no such field, never an empty one');
-    assert(check(withUrl('https://www.coursera.org/account/accomplishments/professional-cert/ABC123')).length === 0, 'Validate: accepts a Coursera certificate page');
-    assert(check(withUrl('https://coursera.org/verify/professional-cert/ABC123')).length === 0, 'Validate: accepts Coursera\'s short verify address');
-    assert(check(withUrl('https://credentials.corporatefinanceinstitute.com/abc-123')).length === 0, 'Validate: accepts a CFI credential page');
+    assert(check(withUrl('https://www.coursera.org/account/accomplishments/professional-cert/ABC123'), opened).length === 0, 'Validate: accepts a Coursera certificate page, once it is an approved link');
+    assert(check(withUrl('https://coursera.org/verify/professional-cert/ABC123'), opened).length === 0, 'Validate: accepts Coursera\'s short verify address, once it is an approved link');
+    assert(check(withUrl('https://credentials.corporatefinanceinstitute.com/abc-123'), opened).length === 0, 'Validate: accepts a CFI credential page, once it is an approved link');
 
     const refused = (url, what, re) => {
         const p = check(withUrl(url));
@@ -53,8 +60,11 @@ const withUrl = (url) => { const c = clone(profile.certifications); c[1].verifyU
     refused('TBC', 'a placeholder', /not an https address/);
     refused('http://coursera.org/verify/ABC', 'a plain-http address', /not an https address/);
     refused('https://example.com/cert', 'an untrusted host', /example\.com, which is not an issuer's verification host/);
-    refused('https://github.com/moseskolleh', 'a trusted host that is not an issuer (his own page is not the issuer\'s word)', /github\.com, which is not an issuer's/);
+    refused('https://github.com/moseskolleh', 'a site the content links that is not an issuer (his own page is not the issuer\'s word)', /github\.com, which is not an issuer's/);
     refused('https://www.linkedin.com/in/moseskollehsesay/details/certifications/', 'LinkedIn\'s list of his certificates', /linkedin\.com, which is not an issuer's/);
+    // An issuer's host is not enough on its own: an invented certificate
+    // number on coursera.org looks as real as a real one.
+    refused('https://coursera.org/verify/professional-cert/INVENTED', 'an address on an issuer\'s host that nobody has opened and listed', /not one of the approved links/);
 
     const noCovered = clone(profile.certifications);
     delete noCovered[0].covered;
@@ -63,7 +73,6 @@ const withUrl = (url) => { const c = clone(profile.certifications); c[1].verifyU
     tbc[2].displayDate = 'TBC';
     assert(check(tbc).some(p => /no displayDate/.test(p)), 'Validate: a placeholder date is refused');
 
-    assert(content.VERIFY_HOSTS.every(h => content.TRUSTED_HOSTS.includes(h)), `Hosts: every issuer host is on the link allowlist with a reason (${content.VERIFY_HOSTS.join(', ')})`);
     const src = read('scripts/lib/content.js');
     assert(/problems\.push\(\.\.\.checkCertifications\(profile\.certifications\)\)/.test(src), 'Validate: loadAll checks them, so npm run build:content refuses a bad one');
 }

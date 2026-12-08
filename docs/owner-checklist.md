@@ -807,8 +807,8 @@ limits allow.
     was used in national policy, that.
   - *Where:* `content/projects.json` → `un-disaster` → the factsheet
     artifact (`status`, `url`, `note`), and `content/research.json` →
-    `undrr-tt-factsheet`. A new host goes in `TRUSTED_HOSTS` in
-    `scripts/lib/content.js` once someone has opened the link.
+    `undrr-tt-factsheet`. The address goes in `LINKS` in
+    `scripts/lib/content.js`, in full, once someone has opened it.
   - *Check:* the artifact links the factsheet, and `npm test` passes.
 
 - [ ] **E6. A per-query embodied-carbon factor, if you want Scope 3 quantified.**
@@ -1167,8 +1167,8 @@ questions only you can answer, and one about the theses (R8).
     to be pointed at its `docs/` folder once, so the site says only "the
     repo links a browser app" and links the repository, not the app. If it
     is live, say so; linking the Streamlit app
-    (`waterproject.streamlit.app`) as well would need its host added to
-    `TRUSTED_HOSTS` in `scripts/lib/content.js`.
+    (`waterproject.streamlit.app`) as well would need its address added to
+    `LINKS` in `scripts/lib/content.js`.
   - *GAIA's web estimator* is G2.
   - *Check:* each address opens the app.
 - [ ] **R6. A licence for climatematch-pipeline** (your choice). It has no
@@ -1202,7 +1202,7 @@ questions only you can answer, and one about the theses (R8).
     send each one when asked.
   - *Where:* `content/research.json` (each thesis's `status`, `url` and
     `note`) and the thesis artifacts in `content/projects.json`. A deposit
-    needs `zenodo.org` (and `doi.org`) in `TRUSTED_HOSTS` in
+    needs its DOI address added to `LINKS` in
     `scripts/lib/content.js`, and the sentence saying no entry has a DOI
     (the research page's key, in `scripts/build-content.js`, and the
     README) rewritten. Where sharing needs consent, the note says so ("with
@@ -1284,8 +1284,8 @@ keep, and some figures could move to "public" with a link only you have.
     report from China's degree authority, for example).
   - *Where:* `content/projects.json` → `coastal` or `water-management` →
     `results[0]`: add `"check": "<the address>"` and set `verifiable` to
-    `true`; add the host to `TRUSTED_HOSTS` in `scripts/lib/content.js`,
-    with a line saying you opened it. Then `npm run build:content` and
+    `true`; add the address to `LINKS` in `scripts/lib/content.js`, in
+    full, saying what it is for, once you have opened it. Then `npm run build:content` and
     `npm run cv`.
   - *Check:* `npm test` passes; the card says "Checkable from outside", and
     `claims.html` links the address.
@@ -1341,21 +1341,23 @@ keep, and some figures could move to "public" with a link only you have.
     against. Each can link the issuer's own page for it, on the homepage and
     the CV, as "Verify".
   - *Where:* `content/profile.json` → `certifications[i].verifyUrl`, one https
-    address each, then `npm run build:content && npm run cv`. Leave the field
-    out where there is none (never `null` or "TBC"; the build refuses them).
+    address each, listed in full in `LINKS` in `scripts/lib/content.js`
+    once someone has opened it, then `npm run build:content && npm run cv`.
+    Leave the field out where there is none (never `null` or "TBC"; the
+    build refuses them).
     - `certifications[1]`, ESG Specialist Program (Corporate Finance
       Institute): its page on `credentials.corporatefinanceinstitute.com`,
-      already accepted.
+      already an issuer's host.
     - `certifications[2]`, Google Advanced Data Analytics (Coursera):
       `coursera.org/verify/...` or `coursera.org/account/accomplishments/...`,
-      already accepted.
+      already an issuer's host.
     - `certifications[0]`, Computational Tools for Climate Science
       (Climatematch Academy, added 2026-10-29), `certifications[3]`, Data
       Analytics Training (Masterschool), and `certifications[4]`,
       Synergizing DRR & Climate Change Adaptation (UN System Staff
       College): their hosts are not known yet. Send the link, and its host
-      is added to `VERIFY_HOSTS` and `TRUSTED_HOSTS` in
-      `scripts/lib/content.js` once someone has opened it.
+      is added to `VERIFY_HOSTS` in `scripts/lib/content.js` once someone
+      has opened it.
   - *Check:* `npm test` passes, and each Verify link opens the certificate.
 - [x] **D4. Climatematch Academy: completed, and when?**
   - *Done:* Computational Tools for Climate Science, Climatematch Academy,

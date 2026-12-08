@@ -100,6 +100,11 @@ const { projects, research, lenses } = data;
         { label: 'a public entry pointing at a file that is not here', entry: { status: 'public', url: 'nope/missing.pdf' } },
         { label: 'a public entry on an untrusted host', entry: { status: 'public', url: 'https://doi.example.org/10.1234/made-up' } },
         { label: 'an invented DOI-looking link', entry: { status: 'public', url: 'https://doi.org/10.1000/xyz123' } },
+        // Codex's two cases on #39: a host the site already links to was
+        // once enough, whatever the path.
+        { label: 'an invented repository of his on GitHub', entry: { status: 'public', url: 'https://github.com/moseskolleh/does-not-exist' } },
+        { label: 'somebody else\'s repository on GitHub', entry: { status: 'public', url: 'https://github.com/someone-else/made-up-repo' } },
+        { label: 'an approved address with another fragment', entry: { status: 'public', url: 'https://github.com/moseskolleh/promptcoach#made-up' } },
         { label: 'an on-request entry carrying a link anyway', entry: { status: 'on-request', url: 'https://github.com/moseskolleh' } },
         { label: 'an internal entry with no holder', entry: { status: 'internal' } },
         { label: 'an entry with no status at all', entry: { name: 'x' } },
@@ -113,7 +118,7 @@ const { projects, research, lenses } = data;
 
     // …and does not cry wolf on the legitimate shapes.
     assert(content.checkAvailability('t', { status: 'public', url: 'carbon-ai.html' }).length === 0, 'Guard: accepts a public entry with a working local link');
-    assert(content.checkAvailability('t', { status: 'public', url: 'https://github.com/moseskolleh/promptcoach' }).length === 0, 'Guard: accepts a public entry on a trusted host');
+    assert(content.checkAvailability('t', { status: 'public', url: 'https://github.com/moseskolleh/promptcoach' }).length === 0, 'Guard: accepts a public entry at an approved link');
     assert(content.checkAvailability('t', { status: 'on-request' }).length === 0, 'Guard: accepts an on-request entry with no link');
     assert(content.checkAvailability('t', { status: 'internal', heldBy: 'UNDRR' }).length === 0, 'Guard: accepts an internal entry that names its holder');
 
@@ -124,7 +129,7 @@ const { projects, research, lenses } = data;
     const result = { claim: 'A count', basis: 'A property of the model domain', verifiable: true };
     const says = (cs, r) => content.checkResultCheck('t', cs, r).join(' ');
     assert(/nowhere to check it/.test(says(shut, result)), 'Guard: rejects a result called checkable with no source and no public work');
-    assert(/not a host/.test(says(shut, { ...result, check: 'https://example.org/marina' })), 'Guard: rejects a result checked at a host the repository does not trust');
+    assert(/not one of the approved links/.test(says(shut, { ...result, check: 'https://example.org/marina' })), 'Guard: rejects a result checked at an address that is not an approved link');
     assert(/drop the check/.test(says(shut, { ...result, verifiable: false, check: 'https://github.com/moseskolleh/WaterProject' })), 'Guard: rejects a check on a result that says it cannot be checked');
     assert(says(shut, { ...result, check: 'https://github.com/moseskolleh/WaterProject' }) === '' &&
         says({ artifacts: [{ name: 'Code', status: 'public', url: 'https://github.com/moseskolleh/WaterProject' }] }, result) === '' &&
@@ -178,6 +183,21 @@ const { projects, research, lenses } = data;
     assert(content.checkAside('t', { status: 'public', aside: true }).length === 0 && content.checkAside('t', { status: 'public' }).length === 0 &&
         content.checkAside('t', { status: 'on-request', aside: true }).length === 1 && content.checkAside('t', { status: 'public', aside: 'yes' }).length === 1,
         'Guard: an aside is a public output, marked true or not at all');
+}
+
+// --- the approved links are the ones content/ uses ------------------------
+// LINKS replaced a list of hosts that let any path through. An entry kept
+// after its link is gone would let that address back in unopened, so each
+// one has to be in content/ as written, and has to say what it is for.
+{
+    const sources = fs.readdirSync(path.join(ROOT, 'content')).filter(f => f.endsWith('.json')).map(f => path.join('content', f))
+        .concat(fs.readdirSync(path.join(ROOT, 'content', 'notes')).filter(f => f.endsWith('.md')).map(f => path.join('content', 'notes', f)))
+        .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    const quoted = (url) => sources.some(src => src.includes(`"${url}"`) || src.includes(`(${url})`));
+    const unused = Object.keys(content.LINKS).filter(url => !quoted(url));
+    assert(unused.length === 0, `Links: every approved link is one content/ uses (unused: ${unused.join(', ') || 'none'})`);
+    const bare = Object.entries(content.LINKS).filter(([url, why]) => !/^https:\/\//.test(url) || typeof why !== 'string' || !why.trim()).map(([url]) => url);
+    assert(bare.length === 0, `Links: every approved link is https and says what it is for (${bare.join(', ') || 'all do'})`);
 }
 
 // --- research outputs -----------------------------------------------------

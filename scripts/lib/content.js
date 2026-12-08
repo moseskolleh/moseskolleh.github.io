@@ -17,9 +17,9 @@
 //      a url; anything else must say who holds it. "I built a thing" means
 //      little without saying whether a reader can see it.
 //
-//   3. Every url must resolve — to a file in this repository, or to a host
-//      the repository already trusts (see TRUSTED_HOSTS). This is the rule
-//      that makes an invented link fail the build rather than ship.
+//   3. Every url must resolve — to a file in this repository, or to an
+//      address somebody has opened and listed in full (see LINKS). This is
+//      the rule that makes an invented link fail the build rather than ship.
 //
 // Rule 3 matters more than it looks. A plausible-looking DOI or repository
 // URL is the easiest thing in the world to write and the hardest thing for a
@@ -33,33 +33,52 @@ const figures = require('./claims.js');
 const ROOT = path.join(__dirname, '..', '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
 
-// Hosts this repository already links to elsewhere. Adding one is a decision,
-// not an accident — which is the point.
-const TRUSTED_HOSTS = [
-    'github.com',
-    'moseskolleh.github.io',
-    'linkedin.com',
-    'www.linkedin.com',
-    // His ORCID record (profile.json links.orcid), the iD Moses gave.
-    'orcid.org',
-    // Where two issuers publish a certificate's verification page (see
-    // VERIFY_HOSTS below): Coursera for the Google certificate, and the
-    // Corporate Finance Institute's own credential site.
-    'coursera.org',
-    'www.coursera.org',
-    'credentials.corporatefinanceinstitute.com',
-    'sustainablewebdesign.org',
-    'httparchive.org'
-];
+// Every address off this site that content/ may link to, in full, with what
+// it is for. Adding one is a decision, not an accident — which is the point.
+//
+// This used to be a list of hosts, which was too weak: any path on a listed
+// host passed, so https://github.com/moseskolleh/does-not-exist, or anybody's
+// repository, went through `npm test` while rule 3 above said an invented
+// link could not. Listing the whole address closes that: a new link fails
+// the build until somebody who has opened it adds it here, a line in a diff
+// a reviewer can question. The address is compared exactly, fragment and
+// all, and an entry no longer used anywhere in content/ fails the tests
+// (tests/portfolio.test.js), so the list stays what content/ links to.
+//
+// It proves a link was approved, not that it still works: the weekly health
+// check (scripts/health.js) opens each one and reports any that fail.
+const LINKS = {
+    // His public repositories (tests/content.test.js holds the six to where
+    // each belongs), and the page his GAIA repository publishes.
+    'https://github.com/moseskolleh/WaterProject': 'the groundwater case study, and research.html',
+    'https://github.com/moseskolleh/GAIA-Framework-': 'the GAIA case study, and research.html',
+    'https://github.com/moseskolleh/GAIA-Framework-/blob/f039e736ccf100be8e3fd2260a224d9b9184d6dd/ROADMAP.md':
+        'GAIA\'s roadmap at 2.2.0, the source of the model counts in claims.json',
+    'https://moseskolleh.github.io/GAIA-Framework-/': 'the GAIA web estimator, an artifact of the GAIA case study',
+    'https://github.com/moseskolleh/SustainableAIPrototypes': 'the sustainable-AI case study, and research.html',
+    'https://github.com/moseskolleh/promptcoach': 'the newer EcoPrompt Coach, in the sustainable-AI case study and research.html',
+    'https://github.com/moseskolleh/climatematch-pipeline': 'research.html, in the Climate & DRR view',
+    'https://github.com/moseskolleh/A-B-Testing-at-Globox': 'research.html',
+    // This site's own source: where its page weight is written down, and the
+    // last commit before the homepage's photos became WebP (claims.json).
+    'https://github.com/moseskolleh/moseskolleh.github.io#performance': 'the README\'s page-weight section, the check for the first-view figure',
+    'https://github.com/moseskolleh/moseskolleh.github.io/tree/3d7ab78becfe366975e2e6eadafa244d41b420dc':
+        'the homepage before its images were converted, the source of the field report\'s before figure',
+    // The two outside sources the footer's figures cite (claims.json).
+    'https://sustainablewebdesign.org/estimating-digital-emissions/': 'the grams of CO2e per MB the footer\'s badge uses',
+    'https://httparchive.org/reports/page-weight': 'the median page weight the footer compares this site with'
+};
 
 const STATUSES = ['public', 'on-request', 'internal', 'planned'];
 
 // A certification's verifyUrl (content/profile.json) has to be the issuer's
 // own page for that certificate, which a reader can trust where they would
-// not trust a screenshot. A trusted host is not enough: a GitHub or LinkedIn
-// page is Moses saying so, not the issuer. Masterschool's and the UN System
-// Staff College's hosts join this list with the first URL from them, once
-// someone has opened it.
+// not trust a screenshot, and, like every other link, an address in LINKS. A
+// listed address is not enough: a GitHub or LinkedIn page is Moses saying
+// so, not the issuer. Coursera publishes the Google certificate's page and
+// the Corporate Finance Institute its own credential site; Climatematch
+// Academy's, Masterschool's and the UN System Staff College's hosts join
+// this list with the first URL from them, once someone has opened it.
 const VERIFY_HOSTS = ['coursera.org', 'www.coursera.org', 'credentials.corporatefinanceinstitute.com'];
 
 function load(name) {
@@ -86,17 +105,19 @@ function urlProblem(url) {
         return fs.existsSync(path.join(ROOT, local)) ? null : `points at ${local}, which is not in the repository`;
     }
 
-    let host;
     try {
-        host = new URL(url).host;
+        new URL(url);
     } catch (err) {
         return `is not a valid URL`;
     }
-    if (!TRUSTED_HOSTS.includes(host)) {
-        return `points at ${host}, which is not a host this repository already uses — ` +
-               `add it to TRUSTED_HOSTS in scripts/lib/content.js only if you have checked the link yourself`;
-    }
-    return null;
+    return unlisted(url);
+}
+
+/** Why an off-site address may not be linked, or null when LINKS lists it. */
+function unlisted(url, links = LINKS) {
+    if (Object.prototype.hasOwnProperty.call(links, url)) return null;
+    return `points at ${url}, which is not one of the approved links — ` +
+           'add it, in full, to LINKS in scripts/lib/content.js only once you have opened it yourself';
 }
 
 /**
@@ -812,11 +833,11 @@ function checkNow(now, outputs, profile) {
 // build:content, npm run cv). `verifyUrl` is the issuer's page for this
 // certificate. It is absent until Moses supplies one: not null, not "TBC",
 // because a placeholder link reads as a link. Present, it must be an https
-// address on one of VERIFY_HOSTS.
+// address on one of VERIFY_HOSTS, and listed in LINKS.
 // ------------------------------------------------------------------
 const CERT_FIELDS = ['name', 'issuer', 'displayDate', 'year', 'covered'];
 
-function checkCertifications(certifications) {
+function checkCertifications(certifications, links = LINKS) {
     if (!Array.isArray(certifications) || !certifications.length) return ['profile: certifications must be a list'];
     const problems = [];
     certifications.forEach((entry, i) => {
@@ -830,9 +851,12 @@ function checkCertifications(certifications) {
         try { url = new URL(c.verifyUrl); } catch (e) { /* reported below */ }
         if (!url || url.protocol !== 'https:') {
             problems.push(`${at}: verifyUrl ${JSON.stringify(c.verifyUrl)} is not an https address — leave the field out until there is one`);
-        } else if (!VERIFY_HOSTS.includes(url.host) || !TRUSTED_HOSTS.includes(url.host)) {
+        } else if (!VERIFY_HOSTS.includes(url.host)) {
             problems.push(`${at}: verifyUrl points at ${url.host}, which is not an issuer's verification host — ` +
-                'add it to VERIFY_HOSTS and TRUSTED_HOSTS in scripts/lib/content.js only once you have opened the page yourself');
+                'add it to VERIFY_HOSTS in scripts/lib/content.js only once you have opened the page yourself');
+        } else {
+            const bad = unlisted(c.verifyUrl, links);
+            if (bad) problems.push(`${at}: verifyUrl ${bad}`);
         }
     });
     return problems;
@@ -1103,9 +1127,9 @@ function resultFor(claim, projects) {
 
 /**
  * "Checkable from outside" has to say where, as the ledger's other public
- * entries do: the result's own `check` (a source a reader opens, on a host
- * the repository trusts, or a page of this site) or public work in its case
- * study a reader can open. Two results were labelled checkable with nowhere
+ * entries do: the result's own `check` (a source a reader opens, an address
+ * in LINKS or a page of this site) or public work in its case study a
+ * reader can open. Two results were labelled checkable with nowhere
  * to look: a model's sub-basin count, whose source was never cited, and a
  * degree whose certificate claims.html files as on request.
  */
@@ -1472,7 +1496,7 @@ function orderForLens(caseStudies, lensId) {
 module.exports = {
     ROOT,
     CONTENT_DIR,
-    TRUSTED_HOSTS,
+    LINKS,
     STATUSES,
     WIDGETS,
     load,

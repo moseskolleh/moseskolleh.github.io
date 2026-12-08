@@ -695,7 +695,7 @@ const fieldText = plain(fieldReport);
     const tableau = items.find(li => /^Tableau/.test(plain(li.innerHTML).trim()));
     assert(!!tableau && /links a Tableau Public dashboard/.test(tableau.querySelector('.toolkit-proof').textContent),
         'Skills: the Tableau proof says the repository links a Tableau Public dashboard, and no more');
-    assert(!content.TRUSTED_HOSTS.includes('public.tableau.com'), 'Skills: the dashboard is reached through the repository, not linked from here');
+    assert(!Object.keys(content.LINKS).some(u => new URL(u).host === 'public.tableau.com'), 'Skills: the dashboard is reached through the repository, not linked from here');
 }
 
 // --- One name for one tool -----------------------------------------------

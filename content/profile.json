@@ -208,8 +208,9 @@
     "own page for this certificate (Coursera's for the Google one, CFI's",
     "credential site for theirs). With one, the homepage and the CV link it",
     "as 'Verify'. Leave the field out rather than writing null or 'TBC' —",
-    "the build refuses a placeholder, and an address that is not https or",
-    "not on an issuer's host (VERIFY_HOSTS in scripts/lib/content.js)."
+    "the build refuses a placeholder, and an address that is not https, not",
+    "on an issuer's host (VERIFY_HOSTS in scripts/lib/content.js), or not",
+    "listed in full in LINKS there once someone has opened it."
   ],
   "certifications": [
     {

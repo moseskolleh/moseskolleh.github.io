@@ -120,7 +120,8 @@ const docs = Object.fromEntries(PAGES.map(p => [p, new JSDOM(read(p)).window.doc
     refuses('a result that does not state the figure', { id: 'x', value: '65%', unit: 'strike rate', basis: { result: 'groundwater' } }, /no result .* states 65%/);
     refuses('a result entry that sets its own checkability', { id: 'x', value: '70%', unit: 'strike rate', basis: { result: 'groundwater' }, checkable: 'public' }, /the case study's/);
     refuses('a calculator input that says another number', { id: 'x', value: '0.4', unit: 'g per MB', basis: { factor: 'TRANSFER.gramsPerMB.value' }, checkable: 'public', check: 'carbon-ai.html' }, /is not 0\.4/);
-    refuses('a cited source with an untrusted url', { id: 'x', value: '2.5', unit: 'MB', basis: { source: 'Somebody', url: 'https://example.com/x' }, checkable: 'public', check: 'carbon-ai.html' }, /not a host/);
+    refuses('a cited source with an unapproved url', { id: 'x', value: '2.5', unit: 'MB', basis: { source: 'Somebody', url: 'https://example.com/x' }, checkable: 'public', check: 'carbon-ai.html' }, /not one of the approved links/);
+    refuses('a cited source at another page of an approved source', { id: 'x', value: '2.5', unit: 'MB', basis: { source: 'HTTP Archive', url: 'https://httparchive.org/reports/state-of-the-web' }, checkable: 'public', check: 'carbon-ai.html' }, /not one of the approved links/);
     refuses('"checkable from outside" with nowhere to check', { ...good, checkable: 'public' }, /says where/);
     refuses('a link on a figure no one can check', { ...good, check: 'carbon-ai.html' }, /reads as checkable/);
     refuses('an illustrative figure called checkable', { id: 'x', value: '30%', unit: 'baseline', basis: { illustrative: 'none' }, checkable: 'on-request' }, /illustrative/);

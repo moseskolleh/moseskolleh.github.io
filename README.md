@@ -245,7 +245,9 @@ The suites, and the failure each one exists to prevent:
   view; the folds open when a page is printed; the lenses reorder
   without ever dropping a case study, each lens's home case studies first
   (`?lens=esg-csrd` opens on GAIA); and the validator is fed deliberately
-  fabricated links and findings to prove it still rejects them. The homepage's
+  fabricated links and findings to prove it still rejects them, an invented
+  repository on GitHub among them. Every approved link is one `content/`
+  uses, so the list cannot keep an address nobody links any more. The homepage's
   project cards say what their case studies say (title, headline result,
   basis, checkability, lenses), link to them, and carry one lazy photo whose
   declared size is the file's own; no dossier id or link is left behind.
@@ -263,7 +265,7 @@ The suites, and the failure each one exists to prevent:
   logged, and one starting after it; the page shows what the dates give, and
   a role added or reordered on one side only stops the build.
 - **`credentials.test.js`** — a certificate's `verifyUrl` is absent or an
-  https page on an issuer's host (`VERIFY_HOSTS`, all on the link allowlist):
+  https page on an issuer's host (`VERIFY_HOSTS`), listed in full in `LINKS`:
   not null, not a placeholder, not GitHub or LinkedIn; the homepage's cards
   are profile.json's, with a named Verify link exactly where there is one.
 - **`testimonials.test.js`** — a quote without a source, a "LinkedIn" source
@@ -651,7 +653,7 @@ else (raw HTML, code, an image, a quotation, a table, an underscore, an
 indented or nested line, a line run on from a list item) fails the build with
 its line, rather than being printed wrong. A link is written from the site's
 root (`index.html#ecoprompt`); the build makes it climb from `notes/`, and
-the validator holds it to a file in the repository or a trusted host. The
+the validator holds it to a file in the repository or an approved link. The
 front matter is plain YAML, one `key: value` to a line, because GitHub Pages'
 Jekyll reads every markdown file's front matter: a value YAML would read
 another way (one opening with a quote or a bracket, or holding `: ` or ` #`)
@@ -767,10 +769,13 @@ should fail the build rather than ship. `scripts/lib/content.js` refuses:
   one of `public` / `on-request` / `internal` / `planned`; only `public` may
   carry a URL, and anything `internal` must name who holds it.
 - **A link this repository has not already vouched for.** Every URL must resolve
-  to a file in the repo or to a host on a short allowlist. Writing a
-  plausible-looking DOI or repository URL fails `npm test` — which is the
-  point, because a fabricated link is the easiest thing to write and the
-  hardest thing for a reader to check.
+  to a file in the repo or be listed, in full, in `LINKS` in
+  `scripts/lib/content.js`, with what it is for. Writing a plausible-looking
+  DOI or repository URL fails `npm test`, even on a site the content already
+  links, such as GitHub — which is the point, because a fabricated link is
+  the easiest thing to write and the hardest thing for a reader to check.
+  The list says a link was approved, not that it still works: the weekly
+  health check opens every one.
 - **A venue that implies peer review without a DOI.** Two MSc theses were
   examined and defended, and a BSc dissertation examined; none is published in
   a journal, and nothing on the site says otherwise.
@@ -794,7 +799,8 @@ should fail the build rather than ship. `scripts/lib/content.js` refuses:
 - **A testimonial without a source** (`content/testimonials.json`): a
   LinkedIn recommendation's address on linkedin.com, or "on request" with
   the date permission was given.
-- **A certificate's verification link off an issuer's host**: `verifyUrl` is
+- **A certificate's verification link off an issuer's host, or not in
+  `LINKS`**: `verifyUrl` is
   left out until there is one, never written as a placeholder.
 
 `tests/portfolio.test.js` feeds each of those rules deliberately bad data and
