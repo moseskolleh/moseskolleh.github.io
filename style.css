@@ -2073,9 +2073,14 @@ a.toolkit-proof:hover {
 /* ===================================
    CONTACT
    =================================== */
+/* clip, not hidden. Hidden, Firefox gave it its remembered height without
+   its padding while content-visibility skipped it (REVEAL ANIMATIONS):
+   112px short, 80px on a phone, and the footer dropped as it was drawn.
+   Old browsers keep hidden. */
 .contact {
     background: var(--darker-bg);
     overflow: hidden;
+    overflow: clip;
 }
 
 .contact .container {
@@ -2442,7 +2447,9 @@ html.js .reveal.visible {
 /* Drawn as it nears the screen, sized by estimate until then (script.js
    keeps jumps on target, and marks .drawn what the reader has passed). Not
    without scroll anchoring (Safari): drawn above a reader scrolling up, a
-   section moved the page up to 2,370px. */
+   section moved the page up to 2,370px. A section that clips does it with
+   overflow: clip (CONTACT): skipped, Firefox sized a hidden one without
+   its padding. */
 @supports (overflow-anchor: auto) {
     html.js main > section {
         content-visibility: auto;
@@ -3102,10 +3109,13 @@ html.light-mode .journey-map-readout {
 /* ===================================
    SECTION 05 (You Draw It, and the way on to the coach)
    =================================== */
+/* clip, not hidden, as Contact's (CONTACT): hidden, it was 112px short
+   in Firefox while skipped. */
 .ecoprompt {
     background: var(--darker-bg);
     position: relative;
     overflow: hidden;
+    overflow: clip;
 }
 
 /* The chart at a reading width, not the container's 1,150px: at full
