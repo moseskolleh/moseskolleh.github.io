@@ -2986,7 +2986,28 @@ async function axeHomepageStates(page, view, note, attempt) {
     // it, drawn only near the screen, were still settling under the scroll.
     // Brought to the middle of the screen, it is drawn; a wait that still
     // fails says what state the receipt was in, not only that time ran out.
+    //
+    // The press waits for the page to hold still. Brought to the button, the
+    // homepage grows a frame or two later (112px at 1440×900, 80px at
+    // 390×844) as the sections above the footer are drawn at their real
+    // height. Playwright checks that its press lands on the button but not
+    // its release: grown between the two, the release lands above the
+    // button, the click goes to an element holding both, and page.click()
+    // returns as if it had worked. In Firefox on CI's runners it did, in two
+    // views of four on main's last run and on #60's: "panel hidden, 0 lines,
+    // module in", the handler never run.
     await attempt(`${rel}: axe on the carbon receipt`, async () => {
+        await page.$eval('#receiptBtn', (el) => el.scrollIntoView({ block: 'center' }));
+        await page.waitForFunction(() => {
+            // Still for ten frames: the page's height and the button's place.
+            const s = window.__smokeStill || (window.__smokeStill = { at: '', frames: 0 });
+            const at = `${document.documentElement.scrollHeight} ${Math.round(document.getElementById('receiptBtn').getBoundingClientRect().top)}`;
+            s.frames = at === s.at ? s.frames + 1 : 0;
+            s.at = at;
+            if (s.frames < 10) return false;
+            delete window.__smokeStill;
+            return true;
+        }, null, { ...within, polling: 'raf' });
         await page.click('#receiptBtn', within);
         const state = () => page.evaluate(() => {
             const p = document.getElementById('receiptPanel'), b = document.getElementById('receiptBody');
