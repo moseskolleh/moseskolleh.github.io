@@ -2938,6 +2938,26 @@ async function axeView(browser, origin, view, note, trouble) {
     }
 }
 
+// Resolves once sel has kept its place on screen, and the page its height,
+// for `hold` ms of animation frames; fails after `timeout` ms saying where
+// it last was.
+function heldStill(page, sel, hold, timeout) {
+    return page.evaluate(({ sel, hold, timeout }) => new Promise((resolve, reject) => {
+        const el = document.querySelector(sel);
+        const place = () => `top ${Math.round(el.getBoundingClientRect().top)}px, page ${document.documentElement.scrollHeight}px`;
+        const t0 = performance.now();
+        let last = place(), since = t0;
+        const frame = (now) => {
+            const at = place();
+            if (at !== last) { last = at; since = now; }
+            if (now - since >= hold) return resolve();
+            if (now - t0 > timeout) return reject(new Error(`${sel} still moving after ${timeout} ms (${at})`));
+            requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+    }), { sel, hold, timeout });
+}
+
 async function axeHomepageStates(page, view, note, attempt) {
     const rel = 'index.html';
     const within = { timeout: 5000 };
@@ -2980,22 +3000,39 @@ async function axeHomepageStates(page, view, note, attempt) {
     });
 
     // The page's own carbon receipt, printed from the footer.
-    // The press builds it; the wait is for that, then for the receipt in
-    // sight. In Firefox, with four views at once, the receipt at the foot of
-    // the page was built but not yet visible after 5 s: the sections above
-    // it, drawn only near the screen, were still settling under the scroll.
-    // Brought to the middle of the screen, it is drawn; a wait that still
-    // fails says what state the receipt was in, not only that time ran out.
+    // Pressed from the top of the page, the button missed now and then in
+    // Firefox, and the receipt was never built, which no wait after the
+    // press could mend. The press's own scroll jumped to the foot of the
+    // page, where #contact, the section above the footer, was skipped (drawn
+    // only near the screen), and Firefox sizes a skipped block with
+    // overflow: hidden, as .contact is, without its padding. Drawn a frame
+    // later, it took back its 56px above and below (40px on a phone), and
+    // the footer moved down 112px (80px). Playwright had pressed the button
+    // by then; the release fell on what was now above it, the click went to
+    // the footer, and Playwright, which checks only where a press begins,
+    // called it done. So the button is brought on screen first and
+    // pressed once it has held its place for 250 ms, longer than the 150 ms
+    // script.js rests before drawing what is above the screen and scrolling
+    // by the difference. Then the receipt is brought to the middle of the
+    // screen for axe. A wait that still fails says what the press landed on
+    // and what state the receipt was in, not only that time ran out.
     await attempt(`${rel}: axe on the carbon receipt`, async () => {
-        await page.click('#receiptBtn', within);
         const state = () => page.evaluate(() => {
             const p = document.getElementById('receiptPanel'), b = document.getElementById('receiptBody');
             const r = p && p.getBoundingClientRect();
-            return `panel ${!p ? 'missing' : p.hidden ? 'hidden' : 'open'}, ${b ? b.childElementCount : 0} lines, ` +
+            return `pressed on ${window.smokePressed || 'nothing'}, ` +
+                `panel ${!p ? 'missing' : p.hidden ? 'hidden' : 'open'}, ${b ? b.childElementCount : 0} lines, ` +
                 `module ${(window.mks && window.mks.loaded && window.mks.loaded.interactives) ? 'in' : 'not in'}, ` +
                 `top ${r ? Math.round(r.top) : '-'}px of ${innerHeight}px, scrolled ${Math.round(scrollY)}px`;
         });
         try {
+            await page.$eval('#receiptBtn', (el) => el.scrollIntoView({ block: 'center' }));
+            await heldStill(page, '#receiptBtn', 250, within.timeout);
+            await page.evaluate(() => addEventListener('click', (e) => {
+                const t = e.target;
+                window.smokePressed = t.id ? `#${t.id}` : t.tagName.toLowerCase() + (typeof t.className === 'string' && t.className ? `.${t.className.split(' ')[0]}` : '');
+            }, { capture: true, once: true }));
+            await page.click('#receiptBtn', within);
             await page.waitForFunction(() => {
                 const p = document.getElementById('receiptPanel'), b = document.getElementById('receiptBody');
                 return !!(p && !p.hidden && b && b.childElementCount);
