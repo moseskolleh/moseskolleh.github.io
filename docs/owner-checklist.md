@@ -85,9 +85,9 @@ https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAf
 ```
 
 - [x] **C1. Confirm `SPREADSHEET_ID` and `OWNER_EMAIL` in Script Properties.**
-  - *Done:* 2026-12-23, by the first message in C3, which arrived. The
-    script records nothing without the first setting and emails nobody
-    without the second.
+  - *Done:* 2026-12-23, by the first message in C3, which reached both the
+    sheet and the inbox. The script records nothing without the first
+    setting and emails nobody without the second.
   - *Where:* open the Apps Script project behind the form (from the response
     sheet: **Extensions → Apps Script**, or from
     [script.google.com](https://script.google.com)) → **Project Settings**
@@ -157,8 +157,9 @@ https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAf
     visitor the truth.
 
 - [ ] **C3. Send one real message from the live site, and see it arrive.**
-  - *Half done (2026-12-23):* the message with JavaScript on arrived, on
-    Moses's word. The one with JavaScript off is still to be sent.
+  - *Half done (2026-12-23):* the message with JavaScript on arrived in the
+    sheet and by email, on Moses's word. The one with JavaScript off is
+    still to be sent.
   - *With JavaScript (the normal path):* open
     <https://moseskolleh.github.io/#contact>, fill in the form
     with an address you can read other than `OWNER_EMAIL`, a subject such as
@@ -212,8 +213,8 @@ visit counter and privacy".
 
 - [ ] **S1. Give the script a `STATS_TOKEN`, publish the counter, then run
   `testCounter()` once.**
-  - *Where it stands (2026-12-23):* the counter was published with C2, so
-    the `Daily` tab should hold rows from that day on. What is left is the
+  - *Where it stands (2026-12-23):* the counter was published with C2, and
+    the `Daily` tab has its first rows, on Moses's word. What is left is the
     token, and one run of `testCounter`.
   - *The token:* the daily totals `?action=stats` serves are not suppressed,
     and the web app's address is in `count.js` on every page, so the script
