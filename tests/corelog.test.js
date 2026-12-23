@@ -127,6 +127,7 @@ const label = (d) => `${d.top === d.base ? d.top : `${d.top}–${d.base}`} m`;
 {
     const css = read('style.css');
     assert(/\.corelog-depth strong \{[^}]*white-space: nowrap;/.test(css), 'Style: a layer\'s interval does not wrap');
+    assert(/\.corelog \.mono-label \{[^}]*text-transform: none;/.test(css), 'Style: the log\'s labels keep the case they are typed in, so metres read "m" and not "M"');
     assert(/\.corelog-item \{\s*grid-template-columns: 60px 20px 1fr;/.test(css), 'Style: on a tablet the depth column has room for "75–82 m" (60px; smoke.js measures it)');
 }
 

@@ -1431,6 +1431,9 @@ html.light-mode .nav-link.contact-btn:hover {
     color: var(--primary-green);
 }
 
+/* Metres are "m", not "M". */
+.corelog .mono-label { text-transform: none; }
+
 .corelog-item {
     display: grid;
     grid-template-columns: 74px 34px 1fr;
@@ -2285,6 +2288,8 @@ a.toolkit-proof:hover {
     background: rgba(255, 107, 107, 0.08);
 }
 
+.form-status a { color: inherit; }
+
 html.light-mode .form-status.error {
     color: #b03030;
     border-color: #b03030;
@@ -2861,7 +2866,7 @@ html.js .nojs-note { display: none; }
         padding: 12px 8px 0 0;
     }
 
-    .hero-stat + .hero-stat {
+    .hero-stat:nth-child(even) {
         padding-left: 12px;
     }
 
@@ -3316,6 +3321,7 @@ html.light-mode .impact-seg-c { background: rgba(34, 139, 34, 0.3); }
     color: var(--text-secondary);
     width: 20px;
     height: 20px;
+    flex-shrink: 0;
     border-radius: 50%;
     font-size: 0.65rem;
     cursor: pointer;
