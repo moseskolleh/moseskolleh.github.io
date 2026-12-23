@@ -14,8 +14,11 @@ check it. A path such as `content/profile.json` → `experience[5].teamSize`
 means that file, then that field (lists count from 0). After editing anything
 in `content/`, run `npm run build:content` and then `npm test`.
 
-Last updated 2026-10-29, with Moses's answers of 28 October 2026. On his
-word: the PhD update's wording, the corrected notes, the note at The
+C1 and C2 were brought up to date on 2026-12-23: the script now fills in its
+own two settings.
+
+The rest was last updated 2026-10-29, with Moses's answers of 28 October 2026.
+On his word: the PhD update's wording, the corrected notes, the note at The
 Brief's old address, the lenses and the research page's fold are approved
 as they are (U2, U8, U9, U11, U12); the people in the photos agreed to
 appear (U6); the Digital Society School role was employment, as
@@ -90,6 +93,9 @@ https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAf
     `TURNSTILE_SECRET` unset: the site loads no Turnstile widget, so with it
     set every submission would be refused (and even with the widget, visitors
     without JavaScript could not send the form).
+  - *If either is missing,* or you cannot tell which sheet it is: do C2's
+    first two steps. `setUp` fills in both, and its log gives the sheet's
+    address.
   - *Then:* in the editor, pick `testConfiguration` in the function menu and
     press **Run**. The execution log should say `Sheet: Responses (N rows)`
     (or the tab `SHEET_NAME` names) and `Configuration OK`. Anything else
@@ -107,25 +113,32 @@ https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAf
     it had been recorded. Wave 2 (2026-09-27) added the visit counter's two
     actions, `?action=count` and `?action=stats`, to the same file. Editing
     code in the editor does not change the live endpoint; only a new
-    deployment version does. One publish of the current file covers all
-    three.
+    deployment version does. The file changed again on 2026-12-23: `setUp`
+    fills in the settings C1 asks about, and the script's helpers are no
+    longer functions a visitor's page could call. One publish of the current
+    file covers all of it.
   - *When:* now: the counter has been on `main` since 2026-09-27 (see S1).
   - *Steps:*
     1. Open `google-apps-script/Code.gs` in this repository (last changed
-       2026-09-27, when the visit counter was added), copy all of it, and
-       paste it over the code in the editor. Save.
-    2. **Deploy → Manage deployments** → select the active **Web app**
+       2026-12-23), copy all of it (GitHub has a copy button above the code),
+       and paste it over the code in the editor. Save.
+    2. Pick `setUp` in the function menu and press **Run**. Google asks for
+       permission the first time: **Review permissions**, your account,
+       **Advanced**, **Go to** the project, and allow what it lists. The log
+       should name the sheet and the address messages are emailed to, and end
+       with `Configuration OK`. Without this, a script that never had its
+       settings refuses every message.
+    3. **Deploy → Manage deployments** → select the active **Web app**
        deployment → **Edit** (pencil) → **Version: New version** → **Deploy**.
        Keep **Execute as: Me** and **Who has access: Anyone**.
-    3. Still in **Manage deployments**, check that the deployment's Web app
+    4. Still in **Manage deployments**, check that the deployment's Web app
        URL is exactly the one above. If it differs, the site is posting
        somewhere else: either use that deployment, or put its URL in
        `script.js`, `index.html` and `count.js` (there with `?action=count`
        after it).
   - *Check:* Manage deployments shows the active deployment at a new version
-    dated today; the editor's `handleSubmission` contains
-    `var reply = function (status, message)` (the #42 fix), and the file has a
-    `function handleCount` (the counter). From outside,
+    dated today, and the file in the editor has a `function setUp`, which no
+    earlier one had. From outside,
     `curl -L "<the URL above>?action=health"` prints the version the
     deployment runs, `{"status":"ok","version":"…",…}`, and that version is
     the `CODE_VERSION` at the top of the repository's `Code.gs`. (Before

@@ -361,7 +361,9 @@ The suites, and the failure each one exists to prevent:
   (`google-apps-script/Code.gs`), run in a VM with stand-ins for Google's
   services: both ways in (the JSON post and the JavaScript-free form post,
   which gets a page back that never says "undefined"), formulas stored as
-  text, the honeypot, and the per-submitter rate limit. And the visit
+  text, the honeypot, and the per-submitter rate limit. That a page the
+  script serves can call none of its helpers by name, and that `setUp`
+  fills in the two settings it needs. And the visit
   counter's end of it: a visit adds to the right daily totals and a second
   one increments them in place, anything that is not exactly schema v1
   (an extra key, a wrong type, 21 features, a huge `kb`) changes nothing,

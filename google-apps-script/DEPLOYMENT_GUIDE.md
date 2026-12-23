@@ -8,9 +8,9 @@ payload `count.js` sends per page view and adds it to daily totals, and
 `GET ?action=stats&token=...` serves those totals to the weekly build of
 `stats.html`, and to nothing without the token.
 Everything below describes the current `Code.gs`; if the editor still holds
-an older copy (one without `handleSubmission`, or without `handleCount`),
-paste the current file in and redeploy as a new version (see *Updating an
-Existing Deployment* at the end of this guide).
+an older copy (one without `setUp`), paste the current file in and redeploy as
+a new version (see *Updating an Existing Deployment* at the end of this
+guide).
 
 To check that the live site's form really works end to end, follow
 [`docs/owner-checklist.md`](../docs/owner-checklist.md) (items C1 to C3); to
@@ -39,12 +39,25 @@ switch the counter on, items S1 to S3. The tests in this repository run
 ### Step 2b: Configure Script Properties (required)
 
 The script holds no spreadsheet id, owner address or secret in its source, so
-a copy of this repository never carries someone else's configuration. Set them
-once, in the project itself:
+a copy of this repository never carries someone else's configuration. The two
+settings it needs, it can fill in itself:
+
+1. Choose `setUp` in the function menu at the top of the editor and click
+   **Run**. The first time, Google asks for permission: click **Review
+   permissions**, choose your account, then **Advanced** → **Go to [Your
+   Project Name] (unsafe)**, and allow everything it lists
+2. The execution log should name the sheet messages are saved in and the
+   address they are emailed to, and end with `Configuration OK`
+
+`setUp` takes the sheet the script was opened from (**Extensions → Apps
+Script**) and the address of the account running it. It leaves a setting that
+is there and works as it is, so it is safe to run again.
+
+To send the emails to another address, or to add an optional setting:
 
 1. In the Apps Script editor, click **Project Settings** (the gear in the left rail)
-2. Scroll to **Script Properties** → **Add script property**
-3. Add these:
+2. Scroll to **Script Properties** → **Edit script properties**
+3. These are the ones there are:
 
 | Property | Required | Value |
 | --- | --- | --- |
@@ -254,9 +267,9 @@ Set the `SHEET_NAME` script property. There is nothing to edit in `Code.gs`.
 ### Add more columns
 
 1. Add the column name to the `HEADERS` array near the top of `Code.gs`
-2. In `handleSubmission()`, read the new field from `data`, cap its length,
-   and add it to the `appendSubmission(config, [...])` row in the same
-   position, wrapped in `sanitizeForSheet()` like the others
+2. In `handleSubmission_()`, read the new field from `data`, cap its length,
+   and add it to the `appendSubmission_(config, [...])` row in the same
+   position, wrapped in `sanitizeForSheet_()` like the others
 3. Add the field to the form in `index.html` and to the `formData` object in
    `script.js`'s contact-form handler
 4. An existing tab keeps its old header row; add the new heading to it by hand
@@ -360,6 +373,14 @@ hostile. `google-apps-script/README.md` explains each defence; in short:
    published, and promises the raw totals are not public; a `Daily` tab
    published as CSV would break that promise (`docs/owner-checklist.md`,
    S2 and S3)
+9. **Functions within a visitor's reach**: a message sent without JavaScript
+   is answered with a page, and Google lets such a page call the script's
+   functions by name, except those whose names
+   [end in an underscore](https://developers.google.com/apps-script/guides/html/communication#private_functions).
+   So every helper's name does. The ones that do not (`doGet`, `doPost`,
+   `setUp`, `getWebAppUrl` and the tests) take nothing from the caller and
+   hand back no setting. End a new helper's name in an underscore;
+   `tests/apps-script.test.js` fails without it
 
 ---
 
@@ -374,10 +395,10 @@ hostile. `google-apps-script/README.md` explains each defence; in short:
 
 ### Data not appearing in sheet
 - Run `testConfiguration` from the editor: it names a missing property or a
-  sheet it cannot open
+  sheet it cannot open, and `setUp` fills in either
 - Look for the tab named in `SHEET_NAME`, or `Responses` if that is unset
 - Open **Executions** in the editor's left rail for the log of each request;
-  `doPost failed` or `handleSubmission failed` lines carry the reason
+  `doPost failed` or `handleSubmission_ failed` lines carry the reason
 - `testCapture` sends one submission through `doPost` from inside the editor.
   It writes a real row, and a second run within 15 seconds is refused by the
   rate limit
@@ -391,7 +412,7 @@ hostile. `google-apps-script/README.md` explains each defence; in short:
 - Run `testCounter`: it should log `Counter OK` and write to `DailyTest`
 - Your own browser sends nothing if it has Do Not Track or Global Privacy
   Control on, and a count is sent only when the tab is hidden or closed
-- Open **Executions**: `handleCount failed` lines carry the reason. A payload
+- Open **Executions**: `handleCount_ failed` lines carry the reason. A payload
   that was rejected for its shape leaves no line, by design
 
 ### The Open counts Action fails
@@ -404,7 +425,7 @@ hostile. `google-apps-script/README.md` explains each defence; in short:
 - A notice, not a failure, "the counter endpoint could not read its sheet
   this time": the script could not open the sheet (a Sheets timeout, most
   often). The next run tries again; if every run says it, **Executions**
-  in the editor has `statsResponse failed` lines with the reason
+  in the editor has `statsResponse_ failed` lines with the reason
 - "the CSV does not start with the header date,metric,key,count": the CSV
   published is not the `Daily` tab
 - "none of the N row(s) ... could be read", after lines such as "date is not
@@ -440,9 +461,13 @@ Editing `Code.gs` (or pasting a new version into the Apps Script editor) does
 **not** change the live endpoint by itself. To ship changes:
 
 1. Paste the current `Code.gs` into the editor and save
-2. Click **Deploy → Manage deployments**
-3. Select the active deployment, click the **Edit** (pencil) icon
-4. Under **Version**, choose **New version**, then click **Deploy**
+2. Choose `setUp` in the function menu, click **Run**, and check that the log
+   ends with `Configuration OK`. It also asks for any permission the new code
+   needs. Do not skip it when the old script is from before 2026-08-05: that
+   one had no settings, and without them the new one refuses every message
+3. Click **Deploy → Manage deployments**
+4. Select the active deployment, click the **Edit** (pencil) icon
+5. Under **Version**, choose **New version**, then click **Deploy**
 
 The web app URL stays the same, so no site changes are needed. Manage
 deployments lists each version with its date, which is how to tell whether

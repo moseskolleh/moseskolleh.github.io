@@ -3762,7 +3762,7 @@ async function exerciseCounter(openContext, origin, arrivalBytes) {
             await settle(p, before + 1);
             const got = sent.slice(before).map((s) => { try { return JSON.parse(s.body); } catch (e) { return s.body; } });
             const b = got[0];
-            if (got.length !== 1 || !b || JSON.stringify(Object.keys(b)) !== JSON.stringify(BEACON_KEYS) || b.page !== name || !gas.isBeaconV1(b)) {
+            if (got.length !== 1 || !b || JSON.stringify(Object.keys(b)) !== JSON.stringify(BEACON_KEYS) || b.page !== name || !gas.isBeaconV1_(b)) {
                 wrong.push(`${rel}: ${got.length} count(s) ${JSON.stringify(got)}`);
             }
             await p.close();   // its count has gone, so closing cannot send another

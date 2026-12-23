@@ -44,7 +44,7 @@ const SITE = 'https://moseskolleh.github.io/';
 // constants at the top level and calls no Apps Script service until asked.
 const server = vm.createContext({});
 vm.runInContext(read('google-apps-script/Code.gs'), server);
-const serverAccepts = (payload) => server.isBeaconV1(JSON.parse(JSON.stringify(payload)));
+const serverAccepts = (payload) => server.isBeaconV1_(JSON.parse(JSON.stringify(payload)));
 
 /** An intersection observer the test drives: show(el) is "el came on screen". */
 function observerRig() {

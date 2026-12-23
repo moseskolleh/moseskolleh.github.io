@@ -30,8 +30,10 @@ Automatically capture form responses and store them in Google Sheets using Googl
 
 ## ⚙️ Configuration
 
-Nothing is hardcoded in `Code.gs`. Set these in **Project Settings → Script
-Properties** before the first submission (see `DEPLOYMENT_GUIDE.md` step 2b):
+Nothing is hardcoded in `Code.gs`. Run `setUp()` once from the editor, before
+the first submission: it fills in the two required settings, the sheet the
+script was opened from and the address of your account. All of them are in
+**Project Settings → Script Properties** (see `DEPLOYMENT_GUIDE.md` step 2b):
 
 | Property | Required | Purpose |
 | --- | --- | --- |
@@ -175,6 +177,12 @@ contact form — so the script treats every payload as hostile.
   response and no record.
 - **Turnstile**: optional per-visitor challenge, verified server-side, failing
   closed if Cloudflare is unreachable.
+- **Functions within a visitor's reach**: the page a JavaScript-free submission
+  is answered with may call the script's functions by name
+  (`google.script.run`), except those whose names end in an underscore. Every
+  helper's name does; before, `getConfig` would have handed over the tokens,
+  and `handleSubmission` would have emailed any address it was given.
+  `tests/apps-script.test.js` holds the list of those that do not.
 - **Error messages**: failures return a generic message to the caller and log
   the detail. Returning `error.toString()` leaked spreadsheet ids to anyone who
   could make the script throw.

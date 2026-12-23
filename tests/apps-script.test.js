@@ -104,6 +104,8 @@ function world(props = {}, options = {}) {
     const cache = new Map();
     const mail = [];
     const errors = [];
+    const logged = [];
+    const stored = { SPREADSHEET_ID: 'sheet-id', OWNER_EMAIL: 'owner@example.com', ...props };
     const lock = { taken: 0, released: 0, refuse: false, waits: [] };
     let now = options.now || NOW;
 
@@ -126,6 +128,8 @@ function world(props = {}, options = {}) {
 
     const sheets = new Map();
     const spreadsheet = {
+        getId: () => 'sheet-id',
+        getUrl: () => 'https://docs.google.com/spreadsheets/d/sheet-id/edit',
         getSheetByName: (name) => sheets.get(name) || null,
         insertSheet: (name) => {
             const s = makeSheet(name, RealmDate);
@@ -137,7 +141,8 @@ function world(props = {}, options = {}) {
     const services = {
         PropertiesService: {
             getScriptProperties: () => ({
-                getProperty: (k) => ({ SPREADSHEET_ID: 'sheet-id', OWNER_EMAIL: 'owner@example.com', ...props })[k] || null
+                getProperty: (k) => stored[k] || null,
+                setProperty: (k, v) => { stored[k] = String(v); }
             })
         },
         CacheService: {
@@ -158,9 +163,17 @@ function world(props = {}, options = {}) {
             }
         },
         SpreadsheetApp: {
-            openById: () => spreadsheet,
+            // One spreadsheet exists; any other id opens nothing, and says so
+            // by throwing, as Google's own does.
+            openById: (id) => {
+                if (id !== 'sheet-id') throw new Error('You do not have permission to access the requested document.');
+                return spreadsheet;
+            },
+            // The one the script was opened from; a script of its own has none.
+            getActiveSpreadsheet: () => (options.standalone ? null : spreadsheet),
             flush() {}
         },
+        Session: { getEffectiveUser: () => ({ getEmail: () => 'account@example.com' }) },
         LockService: {
             getScriptLock: () => ({
                 tryLock: (ms) => { lock.waits.push(ms); if (lock.refuse) return false; lock.taken++; return true; },
@@ -175,7 +188,7 @@ function world(props = {}, options = {}) {
         },
         HtmlService: { createHtmlOutput: (html) => ({ kind: 'html', getContent: () => html }) },
         ScriptApp: { getService: () => ({ getUrl: () => 'https://script.example/exec' }) },
-        Logger: { log() {} },
+        Logger: { log: (line) => logged.push(String(line)) },
         console: { error: (...a) => errors.push(a.join(' ')), log() {} }
     };
 
@@ -187,6 +200,8 @@ function world(props = {}, options = {}) {
         ctx,
         mail,
         errors,
+        logged,
+        stored,
         lock,
         sheets,
         get rows() { return sheets.get('Responses').rows; },
@@ -244,6 +259,60 @@ const postForm = (w, data) => w.ctx.doPost({ postData: { type: 'application/x-ww
     assert(String(row[4]).startsWith("'="), 'Sheet: a formula in the message is stored as text');
     assert(String(row[3]).startsWith("'+"), 'Sheet: a formula in the subject is stored as text');
     assert(w.ctx.testFormulaEscaping().length === 0, "Sheet: the script's own escaping tests pass");
+}
+
+// --- What a visitor's page can call --------------------------------------
+// A message sent without JavaScript is answered with an HtmlService page, and
+// Google gives such a page google.script.run: the script's functions by name,
+// with whatever arguments the caller likes, except those whose names end in
+// an underscore. getConfig was one of them, and so was handleSubmission, which
+// emails the address in the settings it is handed. So the list is held here.
+{
+    const bare = vm.createContext({});
+    vm.runInContext(SOURCE, bare);
+    const reachable = Object.keys(bare).filter(k => typeof bare[k] === 'function' && !k.endsWith('_')).sort();
+    const fromEditor = ['getWebAppUrl', 'setUp', 'testCapture', 'testConfiguration', 'testCounter', 'testFormulaEscaping', 'testHealth'];
+    const meant = ['doGet', 'doPost', ...fromEditor].sort();
+    assert(reachable.join() === meant.join(),
+        `Reach: a visitor's page can call doGet, doPost and the editor's functions, nothing else (also: ${reachable.filter(n => !meant.includes(n)).join(', ') || 'none'}; a helper's name ends in an underscore)`);
+
+    const TOKENS = { STATS_TOKEN: 'the-stats-token', HEALTH_TOKEN: 'the-health-token', TURNSTILE_SECRET: 'the-turnstile-secret' };
+    const theirs = { spreadsheetId: 'sheet-id', sheetName: 'Responses', ownerEmail: 'victim@example.com' };
+    const w = world(TOKENS);
+    const settings = JSON.stringify(w.stored);
+    const said = fromEditor.map(n => JSON.stringify(w.ctx[n]({ ...valid, ...theirs }, theirs, theirs)) || '').join('\n');
+    const secrets = Object.values(w.stored).filter(v => said.includes(v));
+    assert(secrets.length === 0, `Reach: none of the editor's functions hands back a setting (${secrets.length} found)`);
+    assert(w.mail.every(m => m.to === 'owner@example.com') && !JSON.stringify([...w.sheets.values()].map(t => t.rows)).includes(valid.message),
+        'Reach: ...and none of them emails or records what the caller passed in');
+    assert(JSON.stringify(w.stored) === settings, 'Reach: ...or changes a setting that is there');
+}
+
+// --- setUp(): the two required settings, without looking up an id ---------
+{
+    const w = world({ SPREADSHEET_ID: '', OWNER_EMAIL: '' });
+    const early = JSON.parse(postJson(w, valid).getContent());
+    assert(early.status === 'error' && w.rows.length === 0, 'Set-up: before it, a message is refused, and the visitor is told so');
+    w.ctx.setUp();
+    assert(w.stored.SPREADSHEET_ID === 'sheet-id' && w.stored.OWNER_EMAIL === 'account@example.com',
+        `Set-up: it fills in the sheet the script was opened from and the address of the account (${w.stored.SPREADSHEET_ID}, ${w.stored.OWNER_EMAIL})`);
+    const log = w.logged.join('\n');
+    assert(/spreadsheets\/d\/sheet-id\/edit/.test(log) && /emailed to: account@example\.com/.test(log) && w.logged[w.logged.length - 1] === 'Configuration OK',
+        `Set-up: the log names the sheet and the address, and ends with "Configuration OK" (${w.logged.join(' | ')})`);
+    const sent = JSON.parse(postJson(w, { ...valid, email: 'grace@example.com' }).getContent());
+    assert(sent.status === 'success' && w.rows.length === 2 && w.mail.length === 1 && w.mail[0].to === 'account@example.com', 'Set-up: after it, a message is recorded and emailed');
+
+    const kept = world({ OWNER_EMAIL: 'elsewhere@example.com', SHEET_NAME: 'Mine' });
+    kept.ctx.setUp();
+    assert(kept.stored.OWNER_EMAIL === 'elsewhere@example.com' && kept.stored.SHEET_NAME === 'Mine' && kept.stored.SPREADSHEET_ID === 'sheet-id', 'Set-up: settings that are there and work are left alone');
+
+    const typo = world({ SPREADSHEET_ID: 'not-the-id' });
+    typo.ctx.setUp();
+    assert(typo.stored.SPREADSHEET_ID === 'sheet-id' && typo.logged.includes('Configuration OK'), 'Set-up: an id that opens nothing is replaced');
+
+    const alone = world({ SPREADSHEET_ID: '' }, { standalone: true });
+    alone.ctx.setUp();
+    assert(!alone.stored.SPREADSHEET_ID && /SPREADSHEET_ID is not set/.test(alone.logged.join('\n')), 'Set-up: a script that was not opened from a sheet is told the id is still missing');
 }
 
 // --- The honeypot and the limits ---------------------------------------
@@ -346,7 +415,7 @@ const snapshot = (w) => JSON.stringify(Array.from(w.sheets.entries()).map(([n, s
     const w = world();
     const content = require('../scripts/lib/content.js');
     const notes = content.loadAll().notes;
-    assert(notes.length >= 3 && notes.every(n => w.ctx.isBeaconV1({ ...beacon, page: content.notePage(n.slug) })),
+    assert(notes.length >= 3 && notes.every(n => w.ctx.isBeaconV1_({ ...beacon, page: content.notePage(n.slug) })),
         `Counter: every field note's page name is one schema v1 accepts (${notes.map(n => content.notePage(n.slug)).join(', ')})`);
     const longest = content.notePage('a'.repeat(40 - content.notePage('').length));
     const before = snapshot(w);
@@ -361,7 +430,7 @@ const snapshot = (w) => JSON.stringify(Array.from(w.sheets.entries()).map(([n, s
 {
     const w = world();
     w.ctx.DAILY_READ_CHUNK = 3;            // force several reads upwards
-    const tab = w.ctx.getDailySheet(w.ctx.getConfig(), 'Daily');
+    const tab = w.ctx.getDailySheet_(w.ctx.getConfig_(), 'Daily');
     for (let i = 0; i < 7; i++) tab.appendRow(['2026-09-25', 'feature', `old-${i}`, 5]);
     for (let i = 0; i < 8; i++) tab.appendRow([TODAY, 'feature', `f-${i}`, 1]);
     postCount(w, { ...beacon, features: ['f-0', 'f-7'] });
@@ -456,7 +525,7 @@ const snapshot = (w) => JSON.stringify(Array.from(w.sheets.entries()).map(([n, s
 // --- GET ?action=stats serves the rows --------------------------------------
 {
     const w = world({ STATS_TOKEN: TOKEN });
-    const tab = w.ctx.getDailySheet(w.ctx.getConfig(), 'Daily');
+    const tab = w.ctx.getDailySheet_(w.ctx.getConfig_(), 'Daily');
     tab.appendRow(['2025-08-01', 'visits', '', 9]);     // more than a year before 2026-09-26
     tab.appendRow(['2025-09-01', 'visits', '', 7]);
     tab.appendRow(['2025-09-01', 'nonsense', '', 3]);   // not a metric
@@ -510,7 +579,7 @@ const snapshot = (w) => JSON.stringify(Array.from(w.sheets.entries()).map(([n, s
 
     const body = JSON.parse(getStats(w).getContent());
     assert(Array.isArray(body.rows) && body.rows.some(r => r[1] === 'ref' && r[2] === 'www.linkedin.com'), 'Stats: the right token gets the rows');
-    assert(w.ctx.sameSecret(TOKEN, TOKEN) && !w.ctx.sameSecret('', TOKEN) && !w.ctx.sameSecret(undefined, TOKEN) && !w.ctx.sameSecret(TOKEN.toUpperCase(), TOKEN),
+    assert(w.ctx.sameSecret_(TOKEN, TOKEN) && !w.ctx.sameSecret_('', TOKEN) && !w.ctx.sameSecret_(undefined, TOKEN) && !w.ctx.sameSecret_(TOKEN.toUpperCase(), TOKEN),
         'Stats: the token check matches the exact string only');
 }
 
@@ -573,7 +642,7 @@ const snapshot = (w) => JSON.stringify(Array.from(w.sheets.entries()).map(([n, s
     assert(quietOut.status === 'success' && quiet.rows.length === 2 && quiet.mail.length === 1 && quiet.tab('Daily') === null,
         'Contact + counter: a message marked count: false is recorded and sent, and not counted');
     const noCount = world();
-    noCount.ctx.addToDaily = () => { throw new Error('sheet unavailable'); };
+    noCount.ctx.addToDaily_ = () => { throw new Error('sheet unavailable'); };
     const saved = JSON.parse(postJson(noCount, valid).getContent());
     assert(saved.status === 'success' && noCount.rows.length === 2, 'Contact + counter: a count that fails does not fail the message');
 }
