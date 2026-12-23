@@ -6,16 +6,20 @@ grows from the "What only Moses can supply" table in [docs/plan.md](plan.md)
 and from what each wave of work found. An item is
 ticked only once it can be seen to be done: in the repository, on the live
 site, or by Moses saying so. S7 is ticked because the repository shows it
-done; twelve more are ticked on Moses's word of 28 October 2026: U2, U6,
-U8, U9, U11, U12, F4, E5, E8, K8, D2 and D4.
+done, C2 because the live form shows it and C1 because a message sent
+through that form arrived (both 23 December 2026); twelve more are ticked on
+Moses's word of 28 October 2026: U2, U6, U8, U9, U11, U12, F4, E5, E8, K8,
+D2 and D4.
 
 Each item says what is needed, where it goes, what it unlocks, and how to
 check it. A path such as `content/profile.json` → `experience[5].teamSize`
 means that file, then that field (lists count from 0). After editing anything
 in `content/`, run `npm run build:content` and then `npm test`.
 
-C1 and C2 were brought up to date on 2026-12-23: the script now fills in its
-own two settings.
+The contact form's items (C1 to C3) and the counter's (S1, S2, S6) were
+brought up to date on 2026-12-23. The live form runs the current script,
+which fills in its own two settings, and a message Moses sent from the site
+arrived. The same script switched the visit counter on.
 
 The rest was last updated 2026-10-29, with Moses's answers of 28 October 2026.
 On his word: the PhD update's wording, the corrected notes, the note at The
@@ -47,15 +51,13 @@ can wait for them.
 
 1. **U1** — merge the PhD update on or after 2 November 2026, not before.
    Until that day it would call a PhD that has not begun "Present".
-2. **C1, C2, C3** — prove the contact form works on the live site. Nobody
-   has yet, and every page's visit counter posts to the same deployment.
-   The 2025 versions of the script would record each page view as a
-   message and email it to you; if the one-line check at the top of S1
-   says the live script might be one of those, do C2 at once.
-3. **S1, S2** — switch on the visit counts. Until then the open-counts job
-   runs each Monday and finds nothing, the four-week baseline every later
-   change is judged by (S6) cannot start, and the sustainability statement
-   (Phase 4.2) has no data.
+2. **S1, S2** — connect the visit counts to `stats.html`. The counter has
+   been on since 23 December 2026, but until the script has its token and
+   the repository its secret, the open-counts job runs each Monday and finds
+   nothing, and neither the four-week baseline every later change is judged
+   by (S6) nor the sustainability statement (Phase 4.2) has figures to use.
+3. **C3** — send the contact form's second test message, with JavaScript
+   turned off. The first, from the live site on 23 December 2026, arrived.
 4. **U3** — check IUSS's rules on paid outside work. Not yet checked (28
    October 2026), so the site offers research collaborations only. The
    update's other two defaults are settled: its wording is approved (U2),
@@ -82,7 +84,10 @@ in `count.js`, which adds `?action=count`:
 https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAfMU0v8JFpH5KAefy4z9BNoQqd68/exec
 ```
 
-- [ ] **C1. Confirm `SPREADSHEET_ID` and `OWNER_EMAIL` in Script Properties.**
+- [x] **C1. Confirm `SPREADSHEET_ID` and `OWNER_EMAIL` in Script Properties.**
+  - *Done:* 2026-12-23, by the first message in C3, which arrived. The
+    script records nothing without the first setting and emails nobody
+    without the second.
   - *Where:* open the Apps Script project behind the form (from the response
     sheet: **Extensions → Apps Script**, or from
     [script.google.com](https://script.google.com)) → **Project Settings**
@@ -105,8 +110,10 @@ https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAf
     script creates, so the same `SPREADSHEET_ID` serves both. The counter
     needs one more property, `STATS_TOKEN`; S1 says how to make it.
 
-- [ ] **C2. Redeploy the Apps Script as a new version, after #41 and #42,
+- [x] **C2. Redeploy the Apps Script as a new version, after #41 and #42,
   and now the visit counter.**
+  - *Done:* 2026-12-23. `?action=health` on the live form answers with the
+    `CODE_VERSION` of the current `Code.gs`.
   - *Why:* PR #41 (merged 2026-09-02) added the JavaScript-free form path, and
     PR #42 (merged 2026-09-24) fixed it: before #42, every JavaScript-free
     submission was answered "Something went wrong" and "undefined", even when
@@ -117,7 +124,7 @@ https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAf
     fills in the settings C1 asks about, and the script's helpers are no
     longer functions a visitor's page could call. One publish of the current
     file covers all of it.
-  - *When:* now: the counter has been on `main` since 2026-09-27 (see S1).
+  - *When:* again, each time `Code.gs` changes.
   - *Steps:*
     1. Open `google-apps-script/Code.gs` in this repository (last changed
        2026-12-23), copy all of it (GitHub has a copy button above the code),
@@ -150,6 +157,8 @@ https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAf
     visitor the truth.
 
 - [ ] **C3. Send one real message from the live site, and see it arrive.**
+  - *Half done (2026-12-23):* the message with JavaScript on arrived, on
+    Moses's word. The one with JavaScript off is still to be sent.
   - *With JavaScript (the normal path):* open
     <https://moseskolleh.github.io/#contact>, fill in the form
     with an address you can read other than `OWNER_EMAIL`, a subject such as
@@ -196,23 +205,16 @@ https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAf
 Wave 2 built a cookieless visit counter (`count.js`, on every page), its end
 in `Code.gs` (`POST ?action=count` adds a page view to daily totals, and
 `GET ?action=stats&token=...` serves them to the weekly Action alone), and
-`stats.html` with a weekly Action that fills it. None of it counts anything
-until S1 and S2 are done. What is sent, what never is, and why, is in the
-README under "The visit counter and privacy".
+`stats.html` with a weekly Action that fills it. The counter has been on
+since 2026-12-23 (C2), but nothing reaches `stats.html` until S1 and S2 are
+done. What is sent, what never is, and why, is in the README under "The
+visit counter and privacy".
 
 - [ ] **S1. Give the script a `STATS_TOKEN`, publish the counter, then run
   `testCounter()` once.**
-  - *First, now (wave 2 reached `main` on 2026-09-27):* find out how old the
-    live script is. Run `curl -L "<the URL above>"` (or open that address in
-    a browser). If the reply is an HTML page rather than one line of JSON
-    (the old page says "Form Response Capture API" and names the
-    spreadsheet), the live script is from before 2026-08-05, and may be one
-    of the 2025 versions, which record any POST as a contact message and
-    email it to you. With `count.js` on the live site, that is one row and
-    one email per page view, so publish (below) at once. If it prints
-    `{"status":"ok",...}`, the live script is from 2026-08-05 or later: it
-    reads a count as a message with no name and refuses it, recording
-    nothing, so no harm is done, and nothing is counted until you publish.
+  - *Where it stands (2026-12-23):* the counter was published with C2, so
+    the `Daily` tab should hold rows from that day on. What is left is the
+    token, and one run of `testCounter`.
   - *The token:* the daily totals `?action=stats` serves are not suppressed,
     and the web app's address is in `count.js` on every page, so the script
     serves them only to a request carrying `&token=` set to the
@@ -224,12 +226,10 @@ README under "The visit counter and privacy".
     in **Project Settings → Script Properties** as `STATS_TOKEN`, beside
     `SPREADSHEET_ID` and `OWNER_EMAIL`. Keep it: S2 needs it, and it goes
     nowhere else.
-  - *Where:* this is the same publish as C2: paste the current
-    `google-apps-script/Code.gs`, run `setUp` once (C2, step 2), then
-    **Deploy → Manage deployments** → the active Web app deployment →
-    **Edit** → **Version: New version** → **Deploy**. It must be a new version of the *existing* deployment, not a
-    **New deployment**: that would get a new URL, and `script.js`,
-    `index.html`, `count.js` and `STATS_SOURCE_URL` would all have to change.
+  - *Where:* the publish is the same as C2's. If you ever repeat it, make it
+    a new version of the *existing* deployment, not a **New deployment**:
+    that would get a new URL, and `script.js`, `index.html`, `count.js` and
+    `STATS_SOURCE_URL` would all have to change.
   - *Then:* in the editor, pick `testCounter` in the function menu and press
     **Run**. The execution log should say
     `Counter OK: 9 DailyTest rows for today, e.g. [...]`. It writes only to a
@@ -238,13 +238,12 @@ README under "The visit counter and privacy".
     contact row and adds one to the public contact count.)
   - *Check:* `curl -L "<the URL above>?action=stats&token=<STATS_TOKEN>"`
     prints `{"v":1,"rows":[...]}`, and the same without `&token=...` prints
-    `{"status":"refused",...}` and no rows; before the publish both printed
-    the health check. Then open a page of the live site in a
-    browser with neither Do Not Track nor Global Privacy Control on, switch
-    to another tab, and run the first `curl` again: today's `visits` row has
-    gone up by one.
-  - *Unlocks:* counts arriving daily, the first half of Phase 1's "done
-    when"; and S2.
+    `{"status":"refused",...}` and no rows. Then open a page of the live site
+    in a browser with neither Do Not Track nor Global Privacy Control on,
+    switch to another tab, and run the first `curl` again: today's `visits`
+    row has gone up by one.
+  - *Unlocks:* S2, and proof that the counts arrive daily, the first half of
+    Phase 1's "done when".
 
 - [ ] **S2. Set the repository secret `STATS_SOURCE_URL`** (after S1).
   - *What:* the web app URL with `?action=stats` and the token from S1, that
@@ -259,9 +258,8 @@ README under "The visit counter and privacy".
     Actions → Secrets** → **New repository secret**, name
     `STATS_SOURCE_URL`. A secret, not a variable: it carries the token. The
     Action never prints the URL, only its host.
-  - *Order:* after S1. Before it, `?action=stats` answers with the health
-    check, and the Action fails rather than publish that. Without the right
-    token it answers `refused`, and the Action fails and says so.
+  - *Order:* after S1. Without the right token `?action=stats` answers
+    `refused`, and the Action fails and says so.
   - *If `main` is protected:* the Action commits `content/stats.json`,
     `stats.html` and the README's budget table straight to `main` as
     `github-actions[bot]`. If a branch rule blocks direct pushes, let GitHub
@@ -277,9 +275,9 @@ README under "The visit counter and privacy".
     suppressed below 5)" appears on `main`. After that it runs by itself
     every Monday at 04:17 UTC.
   - *Unlocks:* `stats.html` shows real figures, in whole weeks, every one
-    under 5 held back, instead of "Counting has not started yet": the second
-    half of Phase 1's "done when". The first figures appear on the Monday
-    after the first full Monday-to-Sunday week of counting.
+    under 5 held back, instead of "No figures here yet": the second half of
+    Phase 1's "done when". The first full week, Monday to Sunday, ends on 3
+    January 2027.
 
 - [ ] **S3. Confirm that the raw daily totals stay private.** Built that
   way in wave 2's review; yours to reverse.
@@ -311,9 +309,9 @@ README under "The visit counter and privacy".
 - [ ] **S6. After four full weeks of counting, record the baseline for the
   four numbers.**
   - *When:* the weeks run Monday to Sunday, Amsterdam time, and each Monday's
-    run adds the week just ended. Counting starts once S1 is done and this
-    branch is live; the days before the first Monday are in no figure, so
-    the first four full weeks are complete about five Mondays later.
+    run adds the week just ended. The counter has been on since Wednesday 23
+    December 2026, and the days before the first Monday are in no figure, so
+    the first four full weeks run from 28 December 2026 to 24 January 2027.
   - *What:* from `stats.html`'s week-by-week table, for each of those four
     weeks: messages through the contact form, CV downloads, lens-link visits
     (a proxy, and an upper bound: arrivals through a role link, since the
@@ -1439,9 +1437,10 @@ one switch for the health check.
     week that the live form still records a message.
   - *Where:* in the Apps Script project's Script Properties, add
     `HEALTH_TOKEN`: a long random string, not the same as `STATS_TOKEN`.
-    Publish the current `Code.gs` (C2). Then in the repository, **Settings
-    → Secrets and variables → Actions → New repository secret**: name
-    `HEALTH_URL`, value `<the web app URL>?action=health&token=<HEALTH_TOKEN>`.
+    Nothing has to be published again: C2 did that. Then in the repository,
+    **Settings → Secrets and variables → Actions → New repository secret**:
+    name `HEALTH_URL`, value
+    `<the web app URL>?action=health&token=<HEALTH_TOKEN>`.
     In the editor, the function `testHealth` does the same without the
     token, as a first try.
   - *Check:* **Actions → Site health → Run workflow**. The issue's line

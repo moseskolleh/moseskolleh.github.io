@@ -938,20 +938,19 @@ if a count under 5, one that subtraction would give away, a part week, today,
 a named referrer under 5 or any field it does not know gets into
 `content/stats.json`.
 
-To switch it on, first give the Apps Script a `STATS_TOKEN` script property
-(any long random string) and publish the current
-`google-apps-script/Code.gs` as a new version of the existing deployment, so
-that `?action=count` and `?action=stats` exist. `?action=stats` answers only
+To fill the page, first give the Apps Script a `STATS_TOKEN` script property
+(any long random string); the live deployment has had `?action=count` and
+`?action=stats` since 2026-12-23. `?action=stats` answers only
 a request with `&token=` set to that string: its rows are not suppressed, and
 the deployment's address is in `count.js` on every page. Then make the web
 app URL with `?action=stats&token=<the string>` a repository **secret**
 `STATS_SOURCE_URL` (Settings → Secrets and variables → Actions). Do it in
-that order: an older deployment answers `?action=stats` with its health
-check, and the Action fails on that rather than mistake it for an empty
-week. The `Daily` sheet published as CSV also works as the source, but a
+that order: without the right token the script answers `refused`, and the
+Action fails on that rather than mistake it for an empty week. The `Daily`
+sheet published as CSV also works as the source, but a
 published tab is readable by anyone who has its link, which `stats.html`
 says is not the case. Until the secret is set, the Action says so and
-commits nothing, and the page says counting has not started; the run stays
+commits nothing, and the page says it has no figures yet; the run stays
 green, but leaves a notice and a line in its summary saying why, and the
 weekly health issue lists the open counts as waiting. The steps, and
 how to check each, are items S1 and S2 in
@@ -976,14 +975,12 @@ browser, and sends none of it.) All of it is `count.js`: 3 KB (2 KB
 gzipped), loaded deferred on every page and counted in each page's budget.
 
 **Status.** Built, tested and on `main`, which the live site is built from,
-since pull request #49 was merged (2026-09-27), but not yet counting: the live Apps Script has to be
-published again with the counter's code first (item S1 in
-[docs/owner-checklist.md](docs/owner-checklist.md)). Until then the counts
-reach the old script. Every version of `Code.gs` committed here from
-2026-07-17 on reads a count as a contact message with no name and refuses it,
-so nothing is recorded and nobody is emailed; the 2025 versions would record
-and email every one, which is why S1 starts by checking which version is
-live.
+since pull request #49 was merged (2026-09-27), and switched on since
+2026-12-23, when the live Apps Script was published with the counter's code.
+Before that the counts reached an older script, which kept no totals. None
+reach `stats.html` until the script has its `STATS_TOKEN` and the repository
+its secret (items S1 and S2 in
+[docs/owner-checklist.md](docs/owner-checklist.md)).
 
 **What one page view sends.** One POST, the first time the page is hidden or
 left (`visibilitychange` to hidden, or `pagehide`), and never a second for the

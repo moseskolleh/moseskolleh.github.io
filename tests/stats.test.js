@@ -600,7 +600,8 @@ const page = (s) => new JSDOM(renderStats({ stats: s, lenses })).window.document
     if (committed.status === 'not-collecting') {
         const doc = new JSDOM(fs.readFileSync(path.join(ROOT, 'stats.html'), 'utf8')).window.document;
         const h2s = Array.from(doc.querySelectorAll('h2')).map(h => h.textContent.trim());
-        assert(h2s.includes('Counting has not started yet'), 'Empty: the page says counting has not started');
+        assert(h2s.includes('No figures here yet') && !/not started/.test(doc.querySelector('.st-empty').textContent),
+            'Empty: the page says it has no figures yet, and not that counting has yet to start');
         assert(doc.querySelectorAll('.st-measures .st-card').length === 4, 'Empty: the four numbers are still defined');
         assert(doc.querySelectorAll('.st-values, .st-table').length === 0, 'Empty: and no figure of any kind is shown');
         assert(/every Monday/.test(doc.querySelector('.st-empty').textContent), 'Empty: says when figures will appear');
@@ -608,7 +609,7 @@ const page = (s) => new JSDOM(renderStats({ stats: s, lenses })).window.document
         assert(true, 'Empty: the committed file is collecting; the empty state is checked from the fixture below');
     }
     const doc = page(fetchStats.EMPTY);
-    assert(/Counting has not started yet/.test(doc.body.textContent) && !doc.querySelector('.st-values'), 'Empty: rendered from the empty file, it shows no figures');
+    assert(/No figures here yet/.test(doc.body.textContent) && !doc.querySelector('.st-values'), 'Empty: rendered from the empty file, it shows no figures');
 
     // When the redesigned homepage goes live is Moses's call (S7): before
     // four weeks of counts, or after. The page said "the site measures

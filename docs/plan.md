@@ -574,7 +574,7 @@ About 10 days that still change how the site lands:
 
 | Needed for | Input |
 |---|---|
-| Phase 0.9 | Live contact-form check: Script Properties set, Apps Script redeployed, one real message |
+| Phase 0.9 | One more test message through the contact form, sent with JavaScript off. Settled on 2026-12-23: Script Properties set, Apps Script redeployed, and a message sent from the live site arrived |
 | Phase 2.1 | What he is open to (research collaborations since 2026-10-28; consulting only once IUSS's rules allow it, not yet checked on 2026-10-28) and his languages with their levels (left off for now, his choice on 2026-10-28); seniority, start date and right to work only if he looks for work again |
 | Phase 3.5 | Two or three testimonials with permission |
 | Phase 3.10 | Settled on 2026-10-28: the role ended in February 2026. Now, his confirmation of the record once the PhD has begun |
@@ -693,7 +693,9 @@ the steps below.
 8. ✓ **carbon-ai display bugs**: one formatter, no exponents, no rounded-away
    zeros, unit switching on the value as shown (0.9999 km is "1.0 km", not
    "1,000 m"); no clipped dropdowns at 320, 390 or 1440px.
-9. ✗ **Live contact-form check**: owner checklist C1 to C3.
+9. ◐ **Live contact-form check**: owner checklist C1 to C3. Since
+   2026-12-23 the live form runs the current `Code.gs`, and a message Moses
+   sent from the site arrived. ✗ The same with JavaScript off (C3).
 10. ✓ **Stale docs**: suite count and budget figures from real runs,
     `check-budget.js` headroom comment, `DEPLOYMENT_GUIDE.md` against
     `Code.gs`, the `profile.json` comment. The footer, the lens and the README
@@ -708,14 +710,15 @@ the steps below.
     for it, losslessly, by dropping path points that sit on a straight line
     between their neighbours (the parallels were 60 points each).
 
-**Phase 1 — wave 2.** Built and tested, but not counting yet: both halves
-of its "done when" wait on Moses. Counts arrive once he sets `STATS_TOKEN`
-and publishes the new `Code.gs` (owner checklist S1), and `stats.html` fills
-once the secret `STATS_SOURCE_URL` is set (S2) and a first full week has
-ended. The payload test is green. The wave's review confirmed 29 findings,
-one a blocker (the raw daily totals were readable by anyone while
-`stats.html` promised no single day's count is ever published); all are
-fixed, and what they changed is folded into the steps below and 6.6-6.7.
+**Phase 1 — wave 2.** Built and tested, and switched on since 2026-12-23,
+when Moses published the new `Code.gs`. Its "done when" still waits on him:
+nobody has yet looked whether the counts arrive daily, which needs
+`STATS_TOKEN` (owner checklist S1), and `stats.html` fills once the secret
+`STATS_SOURCE_URL` is set (S2) and a first full week has ended. The payload
+test is green. The wave's review confirmed 29 findings, one a blocker (the
+raw daily totals were readable by anyone while `stats.html` promised no
+single day's count is ever published); all are fixed, and what they changed
+is folded into the steps below and 6.6-6.7.
 
 1. ✓ **A cookieless, first-party counter**: `count.js` (3 KB, 2 KB
    gzipped), deferred on every page (eight since wave 4 added
@@ -741,8 +744,8 @@ fixed, and what they changed is folded into the steps below and 6.6-6.7.
    `stats.html` says the counts are therefore a floor. A contact message
    sent under Do Not Track or GPC carries `count: false`, and `Code.gs`
    leaves it out of the contact tally (one sent with JavaScript off cannot
-   say so, and the page names that exception). ✗ Counting starts when Moses
-   publishes the new `Code.gs` (S1).
+   say so, and the page names that exception). Switched on since 2026-12-23,
+   when Moses published the new `Code.gs`.
 2. ✓ **The no-third-party rule stays honest.** `tests/html.test.js` allows
    one off-site address in any script the site ships: the deployment, and
    the same with `?action=count`. `npm run smoke` takes a real browser's
@@ -1229,8 +1232,9 @@ CV, the ministry's name, the certificates, the testimonials) and F5.
     `meta.verifiedOn` is 2026-11-02, and the narration is gone; F5 now asks
     Moses to confirm the record once the PhD has begun.
 
-**Phase 4 — wave 5: step 1.** Step 4.2 waits on a quarter of counts, which
-have not begun (S1, S2); 4.3 is as wave 1 left it; 4.4 is not started.
+**Phase 4 — wave 5: step 1.** Step 4.2 waits on a quarter of counts, and
+the counter has been on only since 2026-12-23 (S1, S2); 4.3 is as wave 1
+left it; 4.4 is not started.
 
 1. ✓ **The Brief** (`brief.html`), the Assay's successor, on a page of its
    own. The Assay's rubric and evidence moved, not rewritten, from

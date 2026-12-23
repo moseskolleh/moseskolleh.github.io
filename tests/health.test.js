@@ -109,9 +109,9 @@ const byId = (rs, id) => [].concat(rs).find(r => r.id === id);
         const s7 = checklist.items.find(i => i.id === 'S7');
         assert(s7 && s7.done && checklist.items.filter(i => i.done).every(i => /\n- \[x\] \*\*/.test(`\n${read('docs/owner-checklist.md')}`)),
             'Checklist: a ticked item reads as done (S7)');
-        const c2 = checklist.items.find(i => i.id === 'C2');
-        assert(c2 && c2.title === 'Redeploy the Apps Script as a new version, after #41 and #42, and now the visit counter' && !c2.done,
-            `Checklist: a title that runs onto a second line is read whole (${c2 && c2.title})`);
+        const s1 = checklist.items.find(i => i.id === 'S1');
+        assert(s1 && s1.title === 'Give the script a `STATS_TOKEN`, publish the counter, then run `testCounter()` once' && !s1.done,
+            `Checklist: a title that runs onto a second line is read whole, and an open item as open (${s1 && s1.title})`);
         const f5 = checklist.items.find(i => i.id === 'F5');
         assert(f5 && /`meta\.confirmedOn`/.test(f5.where) && f5.section === 'Facts about you the site cannot state yet', 'Checklist: an item keeps its "Where" note and its section');
         const fields = checklist.facts.map(f => `${f.field}:${f.item}`).join(' ');
@@ -455,7 +455,7 @@ const byId = (rs, id) => [].concat(rs).find(r => r.id === id);
     // =====================================================================
     const sample = [
         { id: 'a', title: 'Broken thing', status: 'fail', summary: 'It broke.', details: ['first', 'second'], items: [] },
-        { id: 'b', title: 'Waiting thing', status: 'waiting', summary: 'It waits.', details: [], items: ['S2', 'C2'] },
+        { id: 'b', title: 'Waiting thing', status: 'waiting', summary: 'It waits.', details: [], items: ['S2', 'C3'] },
         { id: 'c', title: 'Unseen thing', status: 'not-checkable', summary: 'Cannot see.', details: [], items: [] },
         { id: 'd', title: 'Fine thing', status: 'pass', summary: 'It works.', details: [], items: ['S7'] }
     ];
@@ -466,15 +466,15 @@ const byId = (rs, id) => [].concat(rs).find(r => r.id === id);
         assert(order.every((n, i) => n > -1 && (i === 0 || n > order[i - 1])), 'Report: broken, then waiting, then not checkable, then passing, then the owner items');
         assert(/\*\*1 broken · 1 waiting on Moses · 1 not checkable from here · 1 passing\.\*\*/.test(body) && /against main at `c5ce961`/.test(body) && /\[this run\]/.test(body),
             'Report: the counts, the commit and the run, at the top');
-        assert(/- \*\*Broken thing\.\*\* It broke\.\n {2}- first\n {2}- second/.test(body) && /It waits\. Owner checklist: C2, S2\./.test(body),
+        assert(/- \*\*Broken thing\.\*\* It broke\.\n {2}- first\n {2}- second/.test(body) && /It waits\. Owner checklist: C3, S2\./.test(body),
             'Report: each check a line, its details below it, its items in the checklist\'s order');
         const open = checklist.items.filter(i => !i.done).length;
         assert(body.includes(`${open} of ${checklist.items.length} items in [docs/owner-checklist.md](https://github.com/moseskolleh/moseskolleh.github.io/blob/main/docs/owner-checklist.md) are open`),
             `Report: the open owner items are counted from the file (${open} of ${checklist.items.length})`);
         const first = body.split('The checks above wait on these:')[1].split('And the rest')[0];
-        assert(/\*\*C2\.\*\* Redeploy the Apps Script/.test(first) && /\*\*S2\.\*\*/.test(first) && !/S7/.test(first),
+        assert(/\*\*C3\.\*\* Send one real message/.test(first) && /\*\*S2\.\*\*/.test(first) && !/S7/.test(first),
             'Report: the open items a check waits on come first, by title; a ticked one (S7) is not listed');
-        assert(/- Switch on the visit counter and the open counts \(Phase 1\): S1, S3, S5, S6\n/.test(body) && !/C2/.test(body.split('And the rest')[1]),
+        assert(/- Switch on the visit counter and the open counts \(Phase 1\): S1, S3, S5, S6\n/.test(body) && !/C3/.test(body.split('And the rest')[1]),
             'Report: the rest are counted by section, each listed once');
         assert(health.needsIssue(sample) && !health.needsIssue([sample[2], sample[3]]) && health.needsIssue([sample[1]]),
             'Report: an issue is needed while anything is broken or waiting, and not for "not checkable" alone');
