@@ -27,7 +27,8 @@
 //     the at-a-glance strip and one primary action, or with the play index,
 //     today or with every at-a-glance fact filled in at the longest
 //     content.js accepts; a photo caption over the eyebrow or the name,
-//     down to 320px
+//     down to 320px; a hero figure out of line with the one above it, or
+//     the carbon badge's "?" squeezed out of round, on a phone
 //   - a page that, with JavaScript off (or script.js blocked or late), is
 //     covered, leaves content invisible, shows a [hidden] element or a
 //     control only a script could drive, or hides the contact form
@@ -929,8 +930,15 @@ async function exerciseFirstView(browser, origin) {
             };
             const at = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().bottom);
             const caption = document.getElementById('heroCaption');
+            // The figures' left edges, by the column they stand in.
+            const columns = {};
+            document.querySelectorAll('.hero-stat').forEach((s) => {
+                const left = (el) => Math.round(el.getBoundingClientRect().left);
+                (columns[left(s)] = columns[left(s)] || []).push(left(s.querySelector('.hero-stat-number')));
+            });
             return {
                 scrolled: scrollY,
+                columns: Object.values(columns),
                 stats: inView(document.querySelector('.hero-stats')), statsAt: at('.hero-stats'),
                 caption: inView(caption) && onTop(caption), captionAt: at('#heroCaption'),
                 glance: inView(document.querySelector('.at-a-glance')),
@@ -944,6 +952,9 @@ async function exerciseFirstView(browser, origin) {
         if (r.scrolled) bad(`first view ${at}: the page opened scrolled to ${r.scrolled}px`);
         if (r.stats) ok(`first view ${at}: the hero's figures are on the first screen (they end at ${r.statsAt}px)`);
         else bad(`first view ${at}: the hero's figures end at ${r.statsAt}px, below the first screen`);
+        const askew = r.columns.filter(c => Math.max(...c) - Math.min(...c) > 1);
+        if (askew.length) bad(`first view ${at}: figures one above the other start at different places (${askew.map(c => c.join('px and ')).join('; ')}px)`);
+        else if (r.columns.some(c => c.length > 1)) ok(`first view ${at}: the figures line up in their ${r.columns.length} columns`);
         if (r.caption) ok(`first view ${at}: the photo's caption is on the first screen, uncovered (ends at ${r.captionAt}px)`);
         else bad(`first view ${at}: the photo's caption is off the first screen or covered (ends at ${r.captionAt}px)`);
         if (r.glance && r.act) ok(`first view ${at}: the at-a-glance strip and the primary action are on the first screen`);
@@ -1974,6 +1985,12 @@ async function exerciseNavigation(browser, origin) {
     // Everything below loads on the way down first, so nothing moves mid-check.
     await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await p.waitForTimeout(800);
+    const info = await p.$eval('#carbonInfoBtn', (b) => { const r = b.getBoundingClientRect(); return [r.width, r.height].map(n => +n.toFixed(1)); });
+    if (Math.abs(info[0] - info[1]) <= 0.5) ok(`the carbon badge's "?" is round on a phone (${info.join('x')}px)`);
+    else bad(`the carbon badge's "?" is squeezed out of round on a phone (${info.join('x')}px)`);
+    const weight = await p.textContent('#carbonBadgeText');
+    if (/ (\+\u00a0)?[\d.]+\u00a0MB ≈\u00a0(\+\u00a0)?[\d.]+\u00a0g\u00a0CO₂e/.test(weight)) ok('the carbon badge\'s sentence wraps between its two quantities, never inside one');
+    else bad(`the carbon badge's sentence can wrap inside a quantity ("${weight}")`);
     // The controls in between used to be sat on: the calculator's selects
     // (on carbon-ai.html now), a sample chip, the dossier titles (now the
     // project cards' links), the toolkit's proof links. The experience
@@ -3653,7 +3670,7 @@ async function exerciseCounter(openContext, origin, arrivalBytes) {
         badge: document.getElementById('carbonBadgeText').textContent,
         receipt: document.getElementById('receiptBody').textContent
     }));
-    if (/^This page weighs \+ /.test(bill.badge) && /\* 1 off-site request not counted/.test(bill.receipt)) ok(`after the count: the badge reads "${bill.badge.slice(0, 32)}…" and the Receipt "* 1 off-site request not counted"`);
+    if (/^This page weighs \+\s/.test(bill.badge) && /\* 1 off-site request not counted/.test(bill.receipt)) ok(`after the count: the badge reads "${bill.badge.slice(0, 32)}…" and the Receipt "* 1 off-site request not counted"`);
     else bad(`after the count, the badge reads "${bill.badge}" and the Receipt ${/off-site request/.test(bill.receipt) ? 'names' : 'does not name'} the request`);
 
     // Once per page view: after the count has gone, hidden, shown, hidden

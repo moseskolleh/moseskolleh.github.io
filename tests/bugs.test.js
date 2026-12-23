@@ -291,6 +291,14 @@ const formChecks = (async () => {
         offline.classList.contains('error') && /email me directly/.test(offline.textContent),
         'Bug7: when the endpoint cannot be reached, the visitor is pointed at email'
     );
+    const { email } = require('../content/profile.json').person;
+    const links = Array.from(offline.querySelectorAll('a'));
+    assert(
+        links.length === 1 && links[0].getAttribute('href') === `mailto:${email}` && links[0].textContent === email &&
+        offline.textContent.endsWith(`email me directly at ${email}.`),
+        `Bug7: ...and the address is a link, in a sentence that reads as before (${offline.innerHTML})`
+    );
+    assert(!turnedDown.querySelector('a'), 'Bug7: a rejection, which names no address, has no link');
 
     const sent = await submit(answer({ status: 'success', message: 'Response recorded successfully!' }));
     assert(sent.classList.contains('success') && !sent.hidden, 'Bug7: a recorded message is reported as sent');

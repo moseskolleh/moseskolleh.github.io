@@ -1034,13 +1034,23 @@ const contactForm = document.getElementById('contactForm');
 // Google Apps Script Web App URL
 const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAfMU0v8JFpH5KAefy4z9BNoQqd68/exec';
 
+const CONTACT_EMAIL = 'moseskollehsesay@gmail.com';
+
 if (contactForm) {
     const formStatus = document.getElementById('formStatus');
 
     const showStatus = (kind, text) => {
         if (!formStatus) { alert(text); return; }
         formStatus.hidden = false;
-        formStatus.textContent = text;
+        // The address, where the text gives it, is a link.
+        const [lead, ...rest] = text.split(CONTACT_EMAIL);
+        formStatus.textContent = lead;
+        if (rest.length) {
+            const link = document.createElement('a');
+            link.href = `mailto:${CONTACT_EMAIL}`;
+            link.textContent = CONTACT_EMAIL;
+            formStatus.append(link, rest.join(CONTACT_EMAIL));
+        }
         formStatus.classList.remove('success', 'error');
         formStatus.classList.add(kind);
     };
@@ -1105,7 +1115,7 @@ if (contactForm) {
             console.error('Error submitting form:', error);
             showStatus('error', reason
                 ? `Your message was not sent. ${reason}`
-                : 'Something went wrong and your message was not sent. Please try again in a moment, or email me directly at moseskollehsesay@gmail.com.');
+                : `Something went wrong and your message was not sent. Please try again in a moment, or email me directly at ${CONTACT_EMAIL}.`);
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
@@ -1383,9 +1393,10 @@ console.log('%cEmail: moseskollehsesay@gmail.com', 'color: #7CFC00; font-size: 1
         }
         // A leading "≈" and, when third-party files are uncounted, a "+" keep the
         // claim honest: the true figure is this or a little more, never less.
-        const plus = unmeasured ? '+ ' : '';
+        // \u00a0: the line never wraps inside a quantity.
+        const plus = unmeasured ? '+\u00a0' : '';
         badgeText.textContent =
-            `This page weighs ${plus}${mb.toFixed(2)} MB ≈ ${plus}${g.toFixed(2)} g CO₂e${comparison}`;
+            `This page weighs ${plus}${mb.toFixed(2)}\u00a0MB ≈\u00a0${plus}${g.toFixed(2)}\u00a0g\u00a0CO₂e${comparison}`;
     };
 
     weigh();
