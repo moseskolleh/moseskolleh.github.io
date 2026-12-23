@@ -1356,15 +1356,14 @@ ${four.map((n) => {
             </p>
         </section>`;
 
-    // --- before counting starts --------------------------------------------
+    // --- before the first figures ------------------------------------------
     const empty = `
         <section class="st-block st-empty" aria-labelledby="st-empty-h">
-            <h2 id="st-empty-h">Counting has not started yet</h2>
+            <h2 id="st-empty-h">No figures here yet</h2>
             <p>
-                The counter is built and this page is ready for it, but no totals have reached it yet. Once counting
-                is switched on, a scheduled job reads the daily totals every Monday morning and rebuilds this page.
-                The first weekly figures appear on the Monday after the first full week of counting, Monday to
-                Sunday; the baseline needs ${rule('baselineWeeks', 'four')} of those.
+                The counter is switched on, but its totals are not connected to this page yet. Once they are, a
+                scheduled job reads them every Monday morning and rebuilds the page. The figures come in full
+                weeks of counting, Monday to Sunday; the baseline needs ${rule('baselineWeeks', 'four')} of those.
             </p>
             <p>What will appear here, with every figure under ${under} held back:</p>
             <ul class="st-list">

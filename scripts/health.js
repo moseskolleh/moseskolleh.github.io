@@ -585,7 +585,7 @@ async function checkContact(ctx) {
     const items = itemsFor(ctx.checklist, NEEDS.form);
     const raw = String(ctx.env.HEALTH_URL || '').trim();
     if (!raw) {
-        return result('contact', title, 'waiting', 'Nothing has shown that the live form records a message. Once the current Code.gs is published, give it a HEALTH_TOKEN, and the repository the secret HEALTH_URL (README, "Health checks and the quarterly review"): this check then sends one each week down the form\'s own path, to a Health tab, emailing nobody.', { items });
+        return result('contact', title, 'waiting', 'Nothing tests each week that the live form records a message. Give the script a HEALTH_TOKEN, and the repository the secret HEALTH_URL (README, "Health checks and the quarterly review"): this check then sends one message a week down the form\'s own path, to a Health tab, emailing nobody.', { items });
     }
     let url;
     try { url = new URL(raw); } catch (e) { return result('contact', title, 'fail', 'HEALTH_URL is not a valid URL.', { items }); }
@@ -654,7 +654,7 @@ function checkStatsData(ctx) {
     const title = 'The open counts';
     const stats = JSON.parse(ctx.read('content/stats.json'));
     if (stats.status !== 'collecting') {
-        return result('stats-data', title, 'waiting', 'content/stats.json holds no week yet, so stats.html says counting has not started. The first figures follow the first full Monday-to-Sunday week of counting.',
+        return result('stats-data', title, 'waiting', 'content/stats.json holds no week yet, so stats.html shows no figures. The first figures follow the first full Monday-to-Sunday week of counting.',
             { items: itemsFor(ctx.checklist, NEEDS.counter.concat(NEEDS.statsSource)) });
     }
     const age = daysBetween(stats.asOf, isoDay(ctx.now));

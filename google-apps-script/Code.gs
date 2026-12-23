@@ -12,14 +12,14 @@
  * tab, emailing nobody (see "The health check" below).
  *
  * This endpoint is PUBLIC (anyone can POST to it), so everything below is
- * written on the assumption that the payload is hostile. Four things this
+ * written on the assumption that the payload is hostile. Five things this
  * script previously got wrong, and what replaced them:
  *
  *   1. Formula injection. Values were written to the sheet verbatim, so a
  *      message beginning "=", "+", "-" or "@" became a live formula the
  *      moment the sheet was opened — able to call IMPORTXML/HYPERLINK and
  *      exfiltrate neighbouring cells to an attacker's server. Every value
- *      now goes through sanitizeForSheet() and lands as inert text.
+ *      now goes through sanitizeForSheet_() and lands as inert text.
  *
  *   2. Concurrent writes. getLastRow()/appendRow() without a lock lets two
  *      simultaneous submissions read the same row number and interleave.
@@ -34,8 +34,19 @@
  *      trigger by double-clicking. Limits are now per-submitter, with the
  *      global counter demoted to a high circuit breaker.
  *
+ *   5. Helpers within a visitor's reach. The page that answers a message
+ *      sent without JavaScript comes from HtmlService, and Google lets such
+ *      a page call the script's functions by name (google.script.run),
+ *      except those whose names end in an underscore. A visitor could have
+ *      read the tokens below that way, or had this account email anyone.
+ *      Every helper now ends in an underscore. What does not is doGet and
+ *      doPost, which anyone can reach anyway, and the functions run from
+ *      the editor, which take nothing from the caller and hand back no
+ *      setting, nor an error's text.
+ *
  * CONFIGURATION lives in Script Properties, not in this file, so a fork of
- * the repository never carries someone else's sheet id or secrets:
+ * the repository never carries someone else's sheet id or secrets. setUp(),
+ * run once from the editor, fills in the two that are required. All are in:
  *
  *   Extensions → Apps Script → Project Settings → Script Properties
  *
@@ -73,7 +84,7 @@
 // digits of the SHA-256 of this file with the quotes below left empty;
 // tests/apps-script.test.js fails until it matches, and
 // `npm run health -- --code-version` prints the value to put here.
-var CODE_VERSION = '46641050c576';
+var CODE_VERSION = '6a14002d76c9';
 
 var DEFAULT_SHEET_NAME = 'Responses';
 var HEADERS = ['Timestamp', 'Name', 'Email', 'Subject', 'Message', 'Source'];
@@ -101,7 +112,7 @@ var COUNT_MAX_PER_MINUTE = 30;
 
 var FIELD_LIMITS = { name: 200, email: 200, subject: 300, message: 5000 };
 
-function getConfig() {
+function getConfig_() {
   var props = PropertiesService.getScriptProperties();
   return {
     spreadsheetId: props.getProperty('SPREADSHEET_ID'),
@@ -111,6 +122,44 @@ function getConfig() {
     statsToken: props.getProperty('STATS_TOKEN'),
     healthToken: props.getProperty('HEALTH_TOKEN')
   };
+}
+
+/**
+ * Run once from the editor, before the first deployment. It fills in the two
+ * required settings, so nobody has to look up an id: the spreadsheet is the
+ * one this script was opened from (Extensions → Apps Script), and the email
+ * address is that of the account running it. A setting that is there and
+ * works is left alone, so running it again is safe; an id that opens nothing
+ * is replaced, and kept in the log. The log also says where messages go, and
+ * testConfiguration() has the last word.
+ */
+function setUp() {
+  var props = PropertiesService.getScriptProperties();
+  var own = SpreadsheetApp.getActiveSpreadsheet();
+  var id = props.getProperty('SPREADSHEET_ID');
+
+  if (own && !openSpreadsheet_(id)) {
+    if (id) Logger.log('SPREADSHEET_ID was ' + id + ', which did not open. It is now the id of this script\'s own sheet.');
+    props.setProperty('SPREADSHEET_ID', own.getId());
+  }
+  if (!props.getProperty('OWNER_EMAIL')) {
+    props.setProperty('OWNER_EMAIL', Session.getEffectiveUser().getEmail());
+  }
+
+  var target = openSpreadsheet_(props.getProperty('SPREADSHEET_ID'));
+  if (target) Logger.log('Messages are saved in: ' + target.getUrl());
+  Logger.log('Messages are emailed to: ' + (props.getProperty('OWNER_EMAIL') || 'nobody'));
+  testConfiguration();
+}
+
+/** The spreadsheet with this id, or null if the id is missing or opens nothing. */
+function openSpreadsheet_(id) {
+  if (!id) return null;
+  try {
+    return SpreadsheetApp.openById(id);
+  } catch (err) {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -130,7 +179,7 @@ function getConfig() {
  * Control characters are dropped as well, so a payload cannot smuggle in
  * line-noise that hides the rest of the row when the sheet is read.
  */
-function sanitizeForSheet(value) {
+function sanitizeForSheet_(value) {
   var text = String(value == null ? '' : value);
 
   // Strip control characters except tab, newline and carriage return, which a
@@ -156,7 +205,7 @@ function sanitizeForSheet(value) {
  * key. Someone determined can of course vary the address; the honeypot,
  * the global breaker and (when configured) Turnstile cover that case.
  */
-function submitterKey(email) {
+function submitterKey_(email) {
   var digest = Utilities.computeDigest(
     Utilities.DigestAlgorithm.SHA_256,
     String(email || '').toLowerCase(),
@@ -174,9 +223,9 @@ function submitterKey(email) {
  * not. Per-submitter checks come first so that a busy endpoint never reports
  * someone else's traffic as this visitor's problem.
  */
-function checkRateLimit(email) {
+function checkRateLimit_(email) {
   var cache = CacheService.getScriptCache();
-  var key = submitterKey(email);
+  var key = submitterKey_(email);
 
   if (cache.get('burst-' + key)) {
     return 'You just sent a message — please wait a moment before sending another.';
@@ -215,7 +264,7 @@ function checkRateLimit(email) {
  * A verification service that is down must not silently disable the check:
  * an unreachable endpoint fails closed.
  */
-function verifyTurnstile(token, secret) {
+function verifyTurnstile_(token, secret) {
   if (!secret) return null;
   if (!token) return 'Please complete the verification challenge and try again.';
 
@@ -241,7 +290,7 @@ function verifyTurnstile(token, secret) {
  * Opens the configured sheet by id and name — never "whatever tab is active".
  * Creates the tab and its header row on first use.
  */
-function getSheet(config) {
+function getSheet_(config) {
   if (!config.spreadsheetId) {
     throw new Error('SPREADSHEET_ID script property is not set');
   }
@@ -272,14 +321,14 @@ function getSheet(config) {
  * above stick: appendRow would re-parse a leading "=" as a formula even after
  * the value was quoted.
  */
-function appendSubmission(config, row) {
+function appendSubmission_(config, row) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(LOCK_TIMEOUT_MS)) {
     throw new Error('Could not acquire the sheet lock');
   }
 
   try {
-    var sheet = getSheet(config);
+    var sheet = getSheet_(config);
     var target = sheet.getRange(sheet.getLastRow() + 1, 1, 1, row.length);
     target.setNumberFormat('@');           // plain text, for every cell in the row
     target.setValues([row]);
@@ -360,7 +409,7 @@ var BEACON_MAX_CHARS = 4096;                        // a real one is under 1,500
  * letters, digits, dots, hyphens, underscores and at most a port's colon,
  * and lands in a plain-text cell, so none of them can become a formula.
  */
-function isBeaconV1(p) {
+function isBeaconV1_(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return false;
   var keys = Object.keys(p);
   if (keys.length !== BEACON_KEYS.length) return false;
@@ -384,7 +433,7 @@ function isBeaconV1(p) {
 }
 
 /** The daily totals one accepted payload moves, as [metric, key, amount]. */
-function beaconIncrements(p) {
+function beaconIncrements_(p) {
   var inc = [['visits', '', 1], ['page', p.page, 1], ['vp', p.vp, 1]];
   if (p.lens) inc.push(['lens', p.lens, 1]);
   if (p.deepest) inc.push(['deepest', p.deepest, 1]);
@@ -396,7 +445,7 @@ function beaconIncrements(p) {
   return inc;
 }
 
-function todayString() {
+function todayString_() {
   return Utilities.formatDate(new Date(), COUNT_TIMEZONE, 'yyyy-MM-dd');
 }
 
@@ -406,12 +455,12 @@ function todayString() {
  * back as a Date and a key such as "404" as a number, so both are turned
  * back into the strings they started as.
  */
-function cellText(value) {
+function cellText_(value) {
   if (value instanceof Date) return Utilities.formatDate(value, COUNT_TIMEZONE, 'yyyy-MM-dd');
   return String(value == null ? '' : value);
 }
 
-function getDailySheet(config, name) {
+function getDailySheet_(config, name) {
   if (!config.spreadsheetId) {
     throw new Error('SPREADSHEET_ID script property is not set');
   }
@@ -440,15 +489,15 @@ function getDailySheet(config, name) {
  * one or two writes however long the history above it grows, and the tab
  * grows by distinct keys per day, not by visits.
  */
-function addToDaily(config, sheetName, increments) {
+function addToDaily_(config, sheetName, increments) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(COUNT_LOCK_TIMEOUT_MS)) {
     throw new Error('Could not acquire the sheet lock');
   }
 
   try {
-    var sheet = getDailySheet(config, sheetName);
-    var today = todayString();
+    var sheet = getDailySheet_(config, sheetName);
+    var today = todayString_();
     var last = sheet.getLastRow();
 
     var start = last + 1;                  // first row of today's block
@@ -457,14 +506,14 @@ function addToDaily(config, sheetName, increments) {
       var n = Math.min(DAILY_READ_CHUNK, start - 2);
       var values = sheet.getRange(start - n, 1, n, 4).getValues();
       var k = n;
-      while (k > 0 && cellText(values[k - 1][0]) === today) k--;
+      while (k > 0 && cellText_(values[k - 1][0]) === today) k--;
       block = values.slice(k).concat(block);
       start -= n - k;
       if (k > 0) break;                    // reached an earlier day
     }
 
     var at = Object.create(null);
-    block.forEach(function (row, i) { at[cellText(row[1]) + '\n' + cellText(row[2])] = i; });
+    block.forEach(function (row, i) { at[cellText_(row[1]) + '\n' + cellText_(row[2])] = i; });
     var added = [];
     increments.forEach(function (inc) {
       var id = inc[0] + '\n' + inc[1];
@@ -498,7 +547,7 @@ function addToDaily(config, sheetName, increments) {
  * The tab is only ever appended to in date order, but the rows are checked
  * one by one anyway, so a hand edit cannot put junk into stats.html.
  */
-function readDaily(config, sheetName) {
+function readDaily_(config, sheetName) {
   if (!config.spreadsheetId) {
     throw new Error('SPREADSHEET_ID script property is not set');
   }
@@ -507,12 +556,12 @@ function readDaily(config, sheetName) {
 
   var rows = [];
   sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).getValues().forEach(function (row) {
-    var date = cellText(row[0]);
-    var metric = cellText(row[1]);
+    var date = cellText_(row[0]);
+    var metric = cellText_(row[1]);
     var count = Number(row[3]);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
     if (DAILY_METRICS.indexOf(metric) < 0 || !isFinite(count)) return;
-    rows.push([date, metric, cellText(row[2]), count]);
+    rows.push([date, metric, cellText_(row[2]), count]);
   });
   return rows;
 }
@@ -524,7 +573,7 @@ function readDaily(config, sheetName) {
  * not atomic, so two counts at once can both slip under the ceiling; it is a
  * brake, not an exact limit.
  */
-function countThisMinute() {
+function countThisMinute_() {
   var cache = CacheService.getScriptCache();
   var key = 'count-minute-' + Math.floor(Date.now() / 60000);
   var n = parseInt(cache.get(key), 10) || 0;
@@ -537,26 +586,26 @@ function countThisMinute() {
  * POST ?action=count. Always answers with an empty body, accepted or not:
  * nothing reads the reply, and nothing about a rejection is worth saying.
  */
-function handleCount(e, config) {
+function handleCount_(e, config) {
   try {
     var body = e && e.postData ? String(e.postData.contents || '') : '';
-    if (!body || body.length > BEACON_MAX_CHARS) return emptyResponse();
+    if (!body || body.length > BEACON_MAX_CHARS) return emptyResponse_();
 
     var payload;
     try {
       payload = JSON.parse(body);
     } catch (parseError) {
-      return emptyResponse();
+      return emptyResponse_();
     }
-    if (!isBeaconV1(payload)) return emptyResponse();
-    if (!countThisMinute()) return emptyResponse();
+    if (!isBeaconV1_(payload)) return emptyResponse_();
+    if (!countThisMinute_()) return emptyResponse_();
 
     var test = e.parameter && e.parameter.test === '1';
-    addToDaily(config, test ? DAILY_TEST_SHEET : DAILY_SHEET, beaconIncrements(payload));
+    addToDaily_(config, test ? DAILY_TEST_SHEET : DAILY_SHEET, beaconIncrements_(payload));
   } catch (error) {
-    console.error('handleCount failed: ' + (error && error.stack ? error.stack : error));
+    console.error('handleCount_ failed: ' + (error && error.stack ? error.stack : error));
   }
-  return emptyResponse();
+  return emptyResponse_();
 }
 
 /**
@@ -564,7 +613,7 @@ function handleCount(e, config) {
  * as to a wild guess, so the time a refusal takes cannot spell out the
  * token a character at a time.
  */
-function sameSecret(given, secret) {
+function sameSecret_(given, secret) {
   var a = String(given == null ? '' : given);
   var b = String(secret == null ? '' : secret);
   var diff = a.length ^ b.length;
@@ -584,19 +633,19 @@ function sameSecret(given, secret) {
  * publishing a week of zeros; the build treats that one as passing, and
  * tries again the next week.
  */
-function statsResponse(e, config) {
+function statsResponse_(e, config) {
   var params = (e && e.parameter) || {};
-  if (!config.statsToken || !sameSecret(params.token, config.statsToken)) {
-    return jsonResponse('refused', 'The counts are read by the site\'s weekly build, with a token.');
+  if (!config.statsToken || !sameSecret_(params.token, config.statsToken)) {
+    return jsonResponse_('refused', 'The counts are read by the site\'s weekly build, with a token.');
   }
   var test = params.test === '1';
   try {
-    var rows = readDaily(config, test ? DAILY_TEST_SHEET : DAILY_SHEET);
+    var rows = readDaily_(config, test ? DAILY_TEST_SHEET : DAILY_SHEET);
     return ContentService.createTextOutput(JSON.stringify({ v: 1, rows: rows }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
-    console.error('statsResponse failed: ' + error);
-    return jsonResponse('error', 'The counts are unavailable right now.');
+    console.error('statsResponse_ failed: ' + error);
+    return jsonResponse_('error', 'The counts are unavailable right now.');
   }
 }
 
@@ -614,7 +663,7 @@ function statsResponse(e, config) {
 //
 //   POST ?action=health&token=<HEALTH_TOKEN>
 //                        one test message, down the path a visitor's takes
-//                        (handleSubmission): the same validation, the same
+//                        (handleSubmission_): the same validation, the same
 //                        per-submitter and global limits, the same escaping,
 //                        written under the same lock. It differs in three
 //                        things only. Its row goes to a "Health" tab, not the
@@ -634,7 +683,7 @@ function statsResponse(e, config) {
 
 var HEALTH_SHEET = 'Health';
 
-function healthVersionResponse() {
+function healthVersionResponse_() {
   return ContentService.createTextOutput(JSON.stringify({
     status: 'ok',
     version: CODE_VERSION,
@@ -642,21 +691,21 @@ function healthVersionResponse() {
   })).setMimeType(ContentService.MimeType.JSON);
 }
 
-function handleHealth(e, config) {
+function handleHealth_(e, config) {
   var params = (e && e.parameter) || {};
-  if (!config.healthToken || !sameSecret(params.token, config.healthToken)) {
-    return jsonResponse('refused', 'The health check is run by the site\'s weekly build, with a token.');
+  if (!config.healthToken || !sameSecret_(params.token, config.healthToken)) {
+    return jsonResponse_('refused', 'The health check is run by the site\'s weekly build, with a token.');
   }
   var data;
   try {
     data = JSON.parse(e && e.postData ? String(e.postData.contents || '') : '');
   } catch (parseError) {
-    return jsonResponse('error', 'Could not read the submission.');
+    return jsonResponse_('error', 'Could not read the submission.');
   }
   if (!data || typeof data !== 'object') {
-    return jsonResponse('error', 'Could not read the submission.');
+    return jsonResponse_('error', 'Could not read the submission.');
   }
-  var result = handleSubmission(data, config, { health: true });
+  var result = handleSubmission_(data, config, { health: true });
   return ContentService.createTextOutput(JSON.stringify({
     status: result.status,
     message: result.message,
@@ -667,7 +716,7 @@ function handleHealth(e, config) {
 }
 
 /** The same configuration, writing to another tab of the same spreadsheet. */
-function withSheet(config, sheetName) {
+function withSheet_(config, sheetName) {
   var copy = {};
   for (var key in config) copy[key] = config[key];
   copy.sheetName = sheetName;
@@ -678,7 +727,7 @@ function withSheet(config, sheetName) {
 // HTTP
 // ---------------------------------------------------------------------------
 
-function jsonResponse(status, message) {
+function jsonResponse_(status, message) {
   return ContentService.createTextOutput(JSON.stringify({
     'status': status,
     'message': message
@@ -686,7 +735,7 @@ function jsonResponse(status, message) {
 }
 
 /** The closest Apps Script comes to a 204: no body at all. */
-function emptyResponse() {
+function emptyResponse_() {
   return ContentService.createTextOutput('');
 }
 
@@ -694,15 +743,15 @@ function emptyResponse() {
  * Handles GET requests — a health check that reveals nothing about the
  * spreadsheet behind it. The previous version printed the spreadsheet's name
  * to anyone who loaded the URL. ?action=stats serves the daily visit totals,
- * and only with the right &token= (see statsResponse); ?action=health says
+ * and only with the right &token= (see statsResponse_); ?action=health says
  * which version of this file is deployed (see "The health check").
  */
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'stats') {
-    return statsResponse(e, getConfig());
+    return statsResponse_(e, getConfig_());
   }
   if (e && e.parameter && e.parameter.action === 'health') {
-    return healthVersionResponse();
+    return healthVersionResponse_();
   }
   return ContentService.createTextOutput(JSON.stringify({
     status: 'ok',
@@ -714,17 +763,17 @@ function doGet(e) {
  * Handles POST requests — validates, rate-limits, records, notifies.
  */
 function doPost(e) {
-  var config = getConfig();
+  var config = getConfig_();
 
   // The visit counter shares this deployment, not this path: it is routed
   // away before anything below reads the body as a contact message.
   if (e && e.parameter && e.parameter.action === 'count') {
-    return handleCount(e, config);
+    return handleCount_(e, config);
   }
   // So is the weekly health check, which a deployment without the token
   // refuses before reading a word of it.
   if (e && e.parameter && e.parameter.action === 'health') {
-    return handleHealth(e, config);
+    return handleHealth_(e, config);
   }
 
   try {
@@ -739,26 +788,26 @@ function doPost(e) {
       data = e.parameter || {};
     } else {
       if (!e || !e.postData || !e.postData.contents) {
-        return jsonResponse('error', 'No submission data received.');
+        return jsonResponse_('error', 'No submission data received.');
       }
       try {
         data = JSON.parse(e.postData.contents);
       } catch (parseError) {
-        return jsonResponse('error', 'Could not read the submission.');
+        return jsonResponse_('error', 'Could not read the submission.');
       }
     }
     if (!data || typeof data !== 'object') {
-      return jsonResponse('error', 'Could not read the submission.');
+      return jsonResponse_('error', 'Could not read the submission.');
     }
     // A browser is going to render whatever comes back from a form post, so
     // that path is answered with a page rather than a JSON blob.
-    var result = handleSubmission(data, config);
+    var result = handleSubmission_(data, config);
     return isForm
-      ? htmlResponse(result.status, result.message)
-      : jsonResponse(result.status, result.message);
+      ? htmlResponse_(result.status, result.message)
+      : jsonResponse_(result.status, result.message);
   } catch (error) {
     console.error('doPost failed: ' + (error && error.stack ? error.stack : error));
-    return jsonResponse('error', 'Something went wrong on our side. Please try again in a moment.');
+    return jsonResponse_('error', 'Something went wrong on our side. Please try again in a moment.');
   }
 }
 
@@ -766,7 +815,7 @@ function doPost(e) {
  * A minimal page for JavaScript-free submissions. No styling to speak of:
  * the point is that the visitor learns what happened and has a way back.
  */
-function htmlResponse(status, message) {
+function htmlResponse_(status, message) {
   var ok = status === 'success';
   var esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -791,11 +840,11 @@ function htmlResponse(status, message) {
  * every JavaScript-free submission was answered "Something went wrong" and
  * "undefined" — including the ones that had just been recorded.
  *
- * mode.health is the weekly health check (handleHealth, which has already
+ * mode.health is the weekly health check (handleHealth_, which has already
  * checked its token): the same path, but its row goes to the Health tab,
  * no Turnstile challenge is asked for, and nothing is counted or emailed.
  */
-function handleSubmission(data, config, mode) {
+function handleSubmission_(data, config, mode) {
   var health = !!(mode && mode.health);
   var reply = function (status, message) {
     return { status: status, message: message };
@@ -820,12 +869,12 @@ function handleSubmission(data, config, mode) {
       return reply('error', 'Please provide a valid email address.');
     }
 
-    var challengeError = health ? null : verifyTurnstile(data.turnstileToken, config.turnstileSecret);
+    var challengeError = health ? null : verifyTurnstile_(data.turnstileToken, config.turnstileSecret);
     if (challengeError) {
       return reply('error', challengeError);
     }
 
-    var limited = checkRateLimit(email);
+    var limited = checkRateLimit_(email);
     if (limited) {
       return reply('error', limited);
     }
@@ -834,13 +883,13 @@ function handleSubmission(data, config, mode) {
     // else — it is no more trustworthy than the message body.
     var source = String(data.source || '').trim().slice(0, 100);
 
-    appendSubmission(health ? withSheet(config, HEALTH_SHEET) : config, [
+    appendSubmission_(health ? withSheet_(config, HEALTH_SHEET) : config, [
       new Date(),
-      sanitizeForSheet(name),
-      sanitizeForSheet(email),
-      sanitizeForSheet(subject),
-      sanitizeForSheet(message),
-      sanitizeForSheet(source)
+      sanitizeForSheet_(name),
+      sanitizeForSheet_(email),
+      sanitizeForSheet_(subject),
+      sanitizeForSheet_(message),
+      sanitizeForSheet_(source)
     ]);
 
     // The health check stops here: recorded, as a real message would be,
@@ -857,7 +906,7 @@ function handleSubmission(data, config, mode) {
     // this script the request's headers, so that one is counted.
     if (data.count !== false) {
       try {
-        addToDaily(config, DAILY_SHEET, [['contact', '', 1]]);
+        addToDaily_(config, DAILY_SHEET, [['contact', '', 1]]);
       } catch (countError) {
         console.error('Contact count failed: ' + countError);
       }
@@ -893,7 +942,7 @@ function handleSubmission(data, config, mode) {
     // The visitor gets a generic message; the detail goes to the Apps Script
     // log. Returning error.toString() leaked spreadsheet ids and internal
     // paths to anyone who could make the script throw.
-    console.error('handleSubmission failed: ' + error);
+    console.error('handleSubmission_ failed: ' + error);
     return reply('error', 'Something went wrong on our side. Please try again shortly.');
   }
 }
@@ -903,10 +952,13 @@ function handleSubmission(data, config, mode) {
 // ---------------------------------------------------------------------------
 
 /**
- * Verifies configuration and connectivity without writing anything.
+ * Checks the settings, and that the sheet opens. It records no submission,
+ * though its first run creates the tab and its header row. What it finds is
+ * logged and not returned: a visitor's page could call this, and an error's
+ * text can name the sheet's id.
  */
 function testConfiguration() {
-  var config = getConfig();
+  var config = getConfig_();
   var problems = [];
 
   if (!config.spreadsheetId) problems.push('SPREADSHEET_ID is not set');
@@ -914,7 +966,7 @@ function testConfiguration() {
 
   if (config.spreadsheetId) {
     try {
-      var sheet = getSheet(config);
+      var sheet = getSheet_(config);
       Logger.log('Sheet: ' + sheet.getName() + ' (' + sheet.getLastRow() + ' rows)');
     } catch (err) {
       problems.push('Cannot open the sheet: ' + err.message);
@@ -922,7 +974,6 @@ function testConfiguration() {
   }
 
   Logger.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'Configuration OK');
-  return problems;
 }
 
 /**
@@ -944,17 +995,17 @@ function testFormulaEscaping() {
   var failures = [];
 
   payloads.forEach(function (p) {
-    var out = sanitizeForSheet(p);
+    var out = sanitizeForSheet_(p);
     if (out.charAt(0) !== "'") failures.push('NOT ESCAPED: ' + JSON.stringify(p));
   });
 
   safe.forEach(function (s) {
-    if (sanitizeForSheet(s) !== s) failures.push('OVER-ESCAPED: ' + JSON.stringify(s));
+    if (sanitizeForSheet_(s) !== s) failures.push('OVER-ESCAPED: ' + JSON.stringify(s));
   });
 
-  if (sanitizeForSheet('a\u0007b') !== 'ab') failures.push('control characters not stripped');
-  if (sanitizeForSheet('line\nbreak') !== 'line\nbreak') failures.push('newlines in a message must survive');
-  if (sanitizeForSheet(null) !== '') failures.push('null not handled');
+  if (sanitizeForSheet_('a\u0007b') !== 'ab') failures.push('control characters not stripped');
+  if (sanitizeForSheet_('line\nbreak') !== 'line\nbreak') failures.push('newlines in a message must survive');
+  if (sanitizeForSheet_(null) !== '') failures.push('null not handled');
 
   Logger.log(failures.length ? 'FAILED:\n  ' + failures.join('\n  ') : 'All escaping tests passed');
   return failures;
@@ -999,7 +1050,12 @@ function testCounter() {
       })
     }
   });
-  var rows = readDaily(getConfig(), DAILY_TEST_SHEET).filter(function (r) { return r[0] === todayString(); });
+  var rows = [];
+  try {
+    rows = readDaily_(getConfig_(), DAILY_TEST_SHEET).filter(function (r) { return r[0] === todayString_(); });
+  } catch (err) {
+    Logger.log('Cannot open the sheet: ' + err.message);   // logged, not thrown to the caller
+  }
   Logger.log(rows.length
     ? 'Counter OK: ' + rows.length + ' DailyTest rows for today, e.g. ' + JSON.stringify(rows[0])
     : 'Nothing was recorded. Check the execution log.');
@@ -1013,8 +1069,8 @@ function testCounter() {
  * to ?action=health&token=<HEALTH_TOKEN>.
  */
 function testHealth() {
-  var config = getConfig();
-  var result = handleSubmission({
+  var config = getConfig_();
+  var result = handleSubmission_({
     name: 'Site health check',
     email: 'health-check@example.com',
     subject: 'testHealth()',
