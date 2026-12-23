@@ -704,6 +704,19 @@ function loadWith(name, change) {
     const shown = projects.caseStudies.filter(content.onHomepage);
     assert(cards.map(c => c.dataset.project).join() === shown.map(cs => cs.id).join() && shown.length === 6,
         `Cards: one per case study the homepage shows, in the case studies' order (${cards.map(c => c.dataset.project).join(', ')})`);
+    // The order itself (projects.json, THE ORDER). Newest first put a project
+    // on AI's footprint at the head of a flood-risk researcher's work. It is
+    // by field now, a case study's own being its first lens, and newest first
+    // within one.
+    const FIELDS = ['climate-risk', 'water', 'sustainable-ai', 'esg-csrd'];
+    const ended = (cs) => Math.max(...cs.period.match(/\d{4}/g).map(Number));
+    const astray = projects.caseStudies.filter((cs, i, all) => {
+        if (!i) return cs.lenses[0] !== FIELDS[0];
+        const step = FIELDS.indexOf(cs.lenses[0]) - FIELDS.indexOf(all[i - 1].lenses[0]);
+        return step < 0 || (step === 0 && ended(cs) > ended(all[i - 1]));
+    }).map(cs => cs.id);
+    assert(FIELDS.length === lenses.lenses.length && lenses.lenses.every(l => FIELDS.includes(l.id)) && astray.length === 0,
+        `Order: climate and flood risk, water, then AI's footprint and ESG, newest first in each (${projects.caseStudies.map(cs => cs.id).join(', ')}; out of place: ${astray.join(', ') || 'none'})`);
     const kept = projects.caseStudies.filter(cs => !content.onHomepage(cs)).map(cs => cs.id);
     assert(kept.join() === 'gaia' && kept.every(id => !doc.querySelector(`[data-project="${id}"]`)),
         `Cards: a case study marked homepageCard: false has no card (${kept.join(', ')})`);

@@ -190,6 +190,18 @@ const mksLoad = (() => {
 })();
 mks.load = mksLoad;
 
+// Once, as the reader comes within `margin` px of an element; at once where
+// there is no observer to say so.
+const near = (el, margin, then) => {
+    if (!('IntersectionObserver' in window)) { then(); return; }
+    const io = new IntersectionObserver((entries) => {
+        if (!entries.some(en => en.isIntersecting)) return;
+        io.disconnect();
+        then();
+    }, { rootMargin: `${margin}px 0px` });
+    io.observe(el);
+};
+
 // A module that will not load is a feature that stays off, not a broken page.
 const mksLoadWarn = (err) => {
     if (window.console && console.warn) console.warn(err && err.message ? err.message : err);
@@ -570,7 +582,7 @@ const scrollTopBtn = document.getElementById('scrollTop');
 const sections = Array.from(document.querySelectorAll('section[id], header[id]'));
 const navLinks = Array.from(document.querySelectorAll('.nav-link'));
 // The section each nav link lights for: the one it jumps to or, for a link
-// to another page, its data-spy (Work: this page's projects).
+// to another page, its data-spy (Case studies: this page's projects).
 const navSpies = navLinks.map((link) => {
     const href = link.getAttribute('href');
     return [link, link.dataset.spy || (href[0] === '#' ? href.slice(1) : '')];
@@ -897,10 +909,8 @@ if (statsSection && 'IntersectionObserver' in window) {
             setActive(0);
 
             // Beside the map, the stop shown is the one nearest a reading
-            // line 45% of the way down the screen. It was any stop 60% in
-            // view, often the next one arriving, so the map ran a stop
-            // ahead. The strip watched is wider than the gap between two
-            // stops.
+            // line 45% of the way down the screen. The strip watched is
+            // wider than the gap between two stops.
             const stops = Array.from(document.querySelectorAll('.journey-stop'));
             const track = document.querySelector('.journey-track');
             let mapObserver = null;
@@ -918,7 +928,7 @@ if (statsSection && 'IntersectionObserver' in window) {
                 // a reading line a stop stayed shown with its name under the
                 // band, the next stop whole below (by 190px at 360x640).
                 if (band) {
-                    const names = stops.map(s => s.querySelector('h3') || s);
+                    const names = stops.map(s => s.querySelector('h4') || s);
                     mapObserver = new IntersectionObserver(() => {
                         const tops = names.map(h => h.getBoundingClientRect().top);
                         let i = tops.findIndex(top => top >= band - 1);
@@ -948,27 +958,19 @@ if (statsSection && 'IntersectionObserver' in window) {
         })
         .catch(() => { mapBox.style.display = 'none'; });
 
-    // The map is 13 KB that sits a full screen below the fold. It is fetched
-    // on the first sign the visitor is going there — a scroll, a key, a touch,
-    // a deep link, or a page that opened already scrolled down — and never by
-    // a visit that reads the hero and leaves.
-    let requested = false;
-    const request = () => {
-        if (requested) return;
-        requested = true;
-        ['scroll', 'keydown', 'pointerdown', 'touchstart', 'wheel'].forEach(type => {
-            window.removeEventListener(type, request);
-        });
-        load();
-    };
-    if ((location.hash && location.hash !== '#') || window.pageYOffset > 0) {
-        request();
-    } else {
-        ['scroll', 'keydown', 'pointerdown', 'touchstart', 'wheel'].forEach(type => {
-            window.addEventListener(type, request, { passive: true });
-        });
-    }
+    // Fetched as the reader nears About, not on arrival or the first scroll.
+    near(mapBox.closest('section'), 300, load);
 })();
+
+// ===================================
+// PROJECT PHOTOS — held by style.css until the reader is near
+// ===================================
+{
+    const list = document.querySelector('.projects-list');
+    const show = () => list.classList.add('near');
+    if (list && lateStart) show();   // on show already
+    else if (list) near(list, 300, show);
+}
 
 // ===================================
 // LOOPS — only where they can be seen
@@ -1034,13 +1036,23 @@ const contactForm = document.getElementById('contactForm');
 // Google Apps Script Web App URL
 const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgyqRUmu0d2UFjb0WxbYyoDbO8F9jVnlvIQnNAfMU0v8JFpH5KAefy4z9BNoQqd68/exec';
 
+const CONTACT_EMAIL = 'moseskollehsesay@gmail.com';
+
 if (contactForm) {
     const formStatus = document.getElementById('formStatus');
 
     const showStatus = (kind, text) => {
         if (!formStatus) { alert(text); return; }
         formStatus.hidden = false;
-        formStatus.textContent = text;
+        // The address, where the text gives it, is a link.
+        const [lead, ...rest] = text.split(CONTACT_EMAIL);
+        formStatus.textContent = lead;
+        if (rest.length) {
+            const link = document.createElement('a');
+            link.href = `mailto:${CONTACT_EMAIL}`;
+            link.textContent = CONTACT_EMAIL;
+            formStatus.append(link, rest.join(CONTACT_EMAIL));
+        }
         formStatus.classList.remove('success', 'error');
         formStatus.classList.add(kind);
     };
@@ -1105,7 +1117,7 @@ if (contactForm) {
             console.error('Error submitting form:', error);
             showStatus('error', reason
                 ? `Your message was not sent. ${reason}`
-                : 'Something went wrong and your message was not sent. Please try again in a moment, or email me directly at moseskollehsesay@gmail.com.');
+                : `Something went wrong and your message was not sent. Please try again in a moment, or email me directly at ${CONTACT_EMAIL}.`);
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
@@ -1383,9 +1395,10 @@ console.log('%cEmail: moseskollehsesay@gmail.com', 'color: #7CFC00; font-size: 1
         }
         // A leading "≈" and, when third-party files are uncounted, a "+" keep the
         // claim honest: the true figure is this or a little more, never less.
-        const plus = unmeasured ? '+ ' : '';
+        // \u00a0: the line never wraps inside a quantity.
+        const plus = unmeasured ? '+\u00a0' : '';
         badgeText.textContent =
-            `This page weighs ${plus}${mb.toFixed(2)} MB ≈ ${plus}${g.toFixed(2)} g CO₂e${comparison}`;
+            `This page weighs ${plus}${mb.toFixed(2)}\u00a0MB ≈\u00a0${plus}${g.toFixed(2)}\u00a0g\u00a0CO₂e${comparison}`;
     };
 
     weigh();
@@ -1397,14 +1410,8 @@ console.log('%cEmail: moseskollehsesay@gmail.com', 'color: #7CFC00; font-size: 1
     }
     // Final pass once the footer badge is actually in view — by then everything
     // above it has loaded.
-    if ('IntersectionObserver' in window) {
-        const badge = document.getElementById('carbonBadge');
-        if (badge) {
-            new IntersectionObserver((entries) => {
-                if (entries.some(en => en.isIntersecting)) weigh();
-            }, { rootMargin: '0px 0px 200px 0px' }).observe(badge);
-        }
-    }
+    const badge = document.getElementById('carbonBadge');
+    if (badge) near(badge, 200, weigh);
 
     if (infoBtn && method) {
         infoBtn.addEventListener('click', () => {

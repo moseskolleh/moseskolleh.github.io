@@ -43,8 +43,14 @@ jobs:
   # The browser is the Chromium build that matches the pinned playwright-core,
   # not the runner's own Chrome, which changes whenever the image does: a
   # smoke failure should mean the site changed, not the runner.
+  #
+  # The image is pinned for the same reason. In December 2026 ubuntu-latest
+  # became Ubuntu 26.04, which playwright-core 1.56.1 refuses to install a
+  # browser on, and every browser job failed before the site was opened. The
+  # three browser jobs (these two and receipt.yml's) move to a newer image
+  # together with a playwright-core that supports it.
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +75,7 @@ jobs:
   # byte counts come from the Chrome DevTools Protocol, so they are checked
   # in the Chromium job only; everything else runs here too.
   smoke-firefox:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

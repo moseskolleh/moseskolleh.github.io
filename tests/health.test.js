@@ -331,7 +331,10 @@ const byId = (rs, id) => [].concat(rs).find(r => r.id === id);
             plain: { health: json({ status: 'ok', message: 'Contact form endpoint is active. Send submissions as POST.' }), stats: json({ status: 'ok', message: 'Contact form endpoint is active. Send submissions as POST.' }) },
             old: { health: { body: '<!DOCTYPE html><title>Form Response Capture API</title><p>Spreadsheet: Responses</p>' } },
             signin: { health: { body: '<!DOCTYPE html><title>Sign in - Google Accounts</title><a href="https://accounts.google.com/ServiceLogin">' } },
-            gone: { health: { status: 404, body: 'Not Found' } }
+            gone: { health: { status: 404, body: 'Not Found' } },
+            // Google's own page, as it answered in December 2026.
+            denied: { health: { status: 403, body: '<!DOCTYPE html><title>Access Denied</title><p>You need access</p>' } },
+            error: { health: { status: 500, body: '<!DOCTYPE html><title>Error</title>' } }
         };
         const deploy = async (which) => {
             const n = net((m, url) => (url === `${GAS}?action=health` ? answers[which].health : url === `${GAS}?action=stats` ? answers[which].stats : null));
@@ -354,6 +357,11 @@ const byId = (rs, id) => [].concat(rs).find(r => r.id === id);
         assert(r.status === 'fail' && /not deployed with access "Anyone"/.test(r.summary), 'Deployment: a Google sign-in page is broken');
         ({ r } = await deploy('gone'));
         assert(r.status === 'fail' && /404/.test(r.summary), 'Deployment: a deleted deployment is broken');
+        ({ r } = await deploy('denied'));
+        assert(r.status === 'fail' && /HTTP 403/.test(r.summary) && /"Who has access" is "Anyone"/.test(r.summary) && !/log says why/.test(r.summary) && r.items.join() === 'C2',
+            `Deployment: Google refusing visitors names the setting to check, not a log the script never wrote to (${r.summary})`);
+        ({ r } = await deploy('error'));
+        assert(r.status === 'fail' && /HTTP 500/.test(r.summary) && !/Who has access/.test(r.summary), `Deployment: any other error is broken, and says which (${r.summary})`);
         r = await health.checkDeployment(context({ fetch: net(() => new Error('timeout')).fetch }));
         assert(r.status === 'not-checkable', 'Deployment: an unreachable deployment is not checkable from here');
 
@@ -383,6 +391,9 @@ const byId = (rs, id) => [].concat(rs).find(r => r.id === id);
         ({ r: c, n } = await e2e(ok, json({ status: 'ok', message: 'Contact form endpoint is active. Send submissions as POST.' })));
         assert(c.status === 'waiting' && n.calls.every(x => x.method === 'GET') && c.items.join() === 'C2',
             'Contact: a deployment without the health check gets no POST (it would take the test for a real message and email it), and waits on C2');
+        ({ r: c, n } = await e2e(ok, { status: 403, body: '<!DOCTYPE html><title>Access Denied</title>' }));
+        assert(c.status === 'waiting' && n.calls.every(x => x.method === 'GET') && /HTTP 403/.test(c.summary) && !/no health check yet/.test(c.summary) && c.items.join() === 'C2',
+            `Contact: a deployment that turns visitors away gets no POST, and is not taken for an old one (${c.summary})`);
         ({ r: c } = await e2e(json({ status: 'refused', message: 'x' })));
         assert(c.status === 'fail' && /not the script's HEALTH_TOKEN/.test(c.summary), 'Contact: a refused token is broken');
         ({ r: c } = await e2e(json({ status: 'error', message: 'Something went wrong on our side. Please try again shortly.' })));

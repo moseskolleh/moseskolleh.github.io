@@ -1519,3 +1519,33 @@ closed), carrying `docs/review-checklist.md`, the one copy of the
 checklist's words, with links to the open counts, the owner checklist and
 the latest health issue. The monthly rhythm (a note, `stats.html`, every
 message answered) is in the same issue, as the plan's table puts it.
+
+**The homepage's order — December 2026.** Moses asked for the site's
+arrangement to be thought through again, with the colours left as they are.
+
+- **What was wrong.** The projects came fourth, 5 screens down on a desktop
+  and 7.1 on a phone, after the journey, About and the core log had each told
+  the life story. The doctorate had no place of its own. Education sat three
+  sections after the experience it belongs with, and the EcoPrompt chart
+  stood between the projects and the skills. The menu did not follow the
+  page, and called the case studies "Work" here and "Case studies" on every
+  other page.
+- **What it is now.** Six sections, the work first: Research & Projects (the
+  doctorate, the six cards, the field notes), About (the journey inside it),
+  Experience, Skills & Education, the EcoPrompt Coach, Contact. The projects
+  start one screen down. The menu names them in that order. Every old address
+  (`#journey`, `#notes`, `#education` and the rest) still lands.
+- **The projects' own order** is by field, as the hero names them: climate
+  and flood risk, water, then AI's footprint and ESG, newest first within
+  each. The case studies, the field report, the terminal and the CV follow
+  it. The rule is written in `content/projects.json` and held by
+  `portfolio.test.js`.
+- **One in, one out.** The doctorate's block came in, in words already
+  approved for the research page; a section and its heading went. No
+  ceiling moved, and the first view is still 257 KB.
+- **What had to be held back.** With the work this near the top, a browser's
+  own lazy loading fetched all six project photos (123 KB) on arrival, and
+  the case studies fetched their games. Both now wait until the reader is
+  within 300px, and so does the journey's map.
+- **The colours.** No colour value changed. Projects and Skills swapped
+  between the page's two backgrounds, so that the sections still alternate.

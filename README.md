@@ -27,9 +27,9 @@ Professional portfolio website for **Moses Kolleh Sesay**, a Sustainability & Cl
 - **EcoPrompt Coach**: one name for one tool. The homepage's section 05 is its teaser, one chart: guess how the energy of one AI answer grows with model size, then see the research estimates. This site's edition of the coach (model × grid × tokens → energy, carbon, water, with an evidence ledger) and Anatomy of a Prompt are on [`carbon-ai.html`](carbon-ai.html), which says how old its figures are; a newer version, with later models (their figures extrapolated, as it says), is the [EcoPrompt Coach app](https://moseskolleh.github.io/promptcoach/) ([code](https://github.com/moseskolleh/promptcoach))
 - **Evidence-first skills**: no invented percentages — every tool's proof is public work that shows it, a repository on GitHub, or says there is none: machine learning, shown only by a certificate, links nowhere, and the GIS row links its case study, whose maps are on request. The 164 water points are itemised in About
 - **The Brief** (`brief.html`), a page that set a job ad against the work on this site, was retired in October 2026. Its address now answers with a short note, `noindex` and out of the sitemap, that points to the homepage and the case studies, so a link already sent to it (`brief.html?focus=…`) does not end in a 404; an old `/#assay` link goes on to the same note
-- **[Field Notes](notes/what-164-water-points-taught-me.html)**: short essays connecting boreholes, scenario storytelling and sustainable AI, each an article of its own in `notes/`, dated the day it was first published on this site, with an [Atom feed](feed.xml); About links the newest three. They are written in markdown in `content/notes/` (see [Field Notes and the feed](#field-notes-and-the-feed))
+- **[Field Notes](notes/what-164-water-points-taught-me.html)**: short essays connecting boreholes, scenario storytelling and sustainable AI, each an article of its own in `notes/`, dated the day it was first published on this site, with an [Atom feed](feed.xml); the homepage links the newest three, under its projects. They are written in markdown in `content/notes/` (see [Field Notes and the feed](#field-notes-and-the-feed))
 - **Design**: a dark theme with a vivid green accent, titles in Newsreader with the word each turns on in its italic, text and controls in Inter, labels and figures in IBM Plex Mono; the hero's fieldwork photographs in a plate of their own beside the name (a band above it on a phone), not behind it; light mode (the reader's choice, shared by every page, or with none the system's, from the first paint), responsive layout, full SEO/social metadata (Open Graph, a sitemap, an Atom feed, and JSON-LD written from `content/`: see [Structured data](#structured-data))
-- **Seven sections**: journey, about (with the CV download and links to the field notes), experience, six project cards leading to the case studies, the EcoPrompt Coach's chart, skills and education, contact form
+- **Six sections, the work first**: research and projects (the doctorate under way, six project cards leading to the case studies, links to the field notes), about (with the CV download and the journey map), experience, skills and education, the EcoPrompt Coach's chart, contact form. Until December 2026 the journey came first and the projects fourth, five screens down on a desktop and seven on a phone; they are one screen down now
 
 ## Technologies Used
 
@@ -46,35 +46,34 @@ Professional portfolio website for **Moses Kolleh Sesay**, a Sustainability & Cl
 - Name, role and a one-line value proposition beside a rotating set of fieldwork photographs, in a plate with each photo's caption on its corner (the rotation only runs while the hero is on screen and the tab is visible). On a phone the plate is a band under the nav bar that takes what the first screen has left once the words and the figures are in it
 - An at-a-glance strip written from `content/profile.json` by `npm run build:content`: what he is open to (research collaborations, since he began his PhD) and where he is today; his languages appear once Moses states them, and a fact that is `null` is simply not shown
 - One primary action (**See the evidence**, to the case studies), **Get in touch** second, and a quieter CV link; it is the one filled button on the first screen (the nav's Contact is an outline there, filled on hover). The figures below and the photo's caption sit inside the first screen at 1440×900 and 390×844, in a laptop's shorter browser window (1366×657, 1280×720), and on a small phone (375×667, 360×640). In a window under 1,000px tall, and on any phone, the description follows the figures; in a taller one it sits with the words beside the plate
-- A six-link nav: Work, About, Experience, Research, CV and Contact, with the theme switch beside them. The index of the five interactive features sits just before Contact
+- A six-link nav, in the page's own order: Research, Case studies, About, Experience, CV and Contact, with the theme switch beside them. Research and Case studies lead to pages of their own, and Case studies lights up while the reader is in section 01. The index of the five interactive features sits just before Contact
 - Four exact figures (164 water points, 54 hazard systems, 3 continents, 2 master's degrees), written into the HTML so they read correctly without JavaScript; with it they count up to the same values, with nothing appended, and stay still under reduced motion or low-energy mode
 
-### 🗺️ Journey
-- The living journey map: Freetown → Changsha → Bonn → Wageningen → Amsterdam → Pavia, flown as you scroll, with a visitor mark for wherever you are reading from. On a phone it is a band pinned under the nav bar while the stops scroll past below it, showing the one being read; it jumps instead of flying under reduced motion or low-energy mode
+### 🔬 Research & Projects
+- The doctorate first: its question, where and with whom, and the month it is written as of, generated from `content/research.json` → `now`, the same words as the research page's "Now researching" block, which it links to
+- Six teaser cards, generated from `content/projects.json` so they cannot disagree with the case studies: where and when, the headline result with the one line of its basis and whether you can check it from outside, the lenses, the tools, a thumbnail photo, and one link to the whole story on `case-studies.html` (the subtitle is the case study's). The seventh case study, GAIA, has no card (`homepageCard: false`): it is method and tooling with no photo, and leads the ESG lens, linked from the section's introduction with the other three
+- The two games that used to sit in the dossiers are on the case studies they illustrate: "Seven in ten" on groundwater, "Don't let it become a boat" on Wuppertal
+- So are the dossiers' 25 field photos, with their captions word for word: a row under each case study, folded under one line until asked for (nothing is fetched until then), each photo a link to the full one. With JavaScript they open in a lightbox that steps through that case study's photos: previous and next, the arrow keys, "2 of 5", Escape
+- A link to each of the newest three Field Notes: its number, tag and date, its title and its one line, the note itself a page of its own (`notes/`)
 
 ### 👤 About
 - Professional summary with the CV download, and the 164 water points itemised (100 wells rehabilitated, 50 boreholes constructed, 14 solar-powered)
-- A link to each of the newest three Field Notes: its number, tag and date, its title and its one line, the note itself a page of its own (`notes/`)
+- The living journey map: Freetown → Changsha → Bonn → Wageningen → Amsterdam → Pavia, flown as you scroll, with a visitor mark for wherever you are reading from. On a phone it is a band pinned under the nav bar while the stops scroll past below it, showing the one being read; it jumps instead of flying under reduced motion or low-energy mode
 
 ### 💼 Experience
 - The borehole core-log timeline: depth is time, every layer a chapter, technology tags for each. Each layer's depths (10 m a year, its top where the role ended, its base where it began) are worked out by `npm run build:content` from the roles' dates in `content/profile.json`, measured from `meta.verifiedOn`, the day the record is logged as of; the head says when the log was logged
 - Testimonials under the log, from `content/testimonials.json`, each with who said it and where a reader can check it; none yet, so nothing is shown
 - Short cards at every width: dates, role, organisation and the first line, with the rest and the tags behind a More button named for its role; on a desktop a shut card is one row
 
-### 🔬 Projects
-- Six teaser cards, generated from `content/projects.json` so they cannot disagree with the case studies: where and when, the headline result with the one line of its basis and whether you can check it from outside, the lenses, the tools, a thumbnail photo, and one link to the whole story on `case-studies.html` (the subtitle is the case study's). The seventh case study, GAIA, has no card (`homepageCard: false`): it is method and tooling with no photo, and leads the ESG lens, linked from the section's introduction with the other three
-- The two games that used to sit in the dossiers are on the case studies they illustrate: "Seven in ten" on groundwater, "Don't let it become a boat" on Wuppertal
-- So are the dossiers' 25 field photos, with their captions word for word: a row under each case study, folded under one line until asked for (nothing is fetched until then), each photo a link to the full one. With JavaScript they open in a lightbox that steps through that case study's photos: previous and next, the arrow keys, "2 of 5", Escape
-
-### ⚡ EcoPrompt Coach
-- You Draw It, the homepage's one chart from the EcoPrompt Coach research, with a link to the coach on `carbon-ai.html` and to the newer app and its code. It is drawn as wide as it is shown, so every label is 11px or more on a phone (they were about 5px)
-- The calculator and Anatomy of a Prompt (where one query lands on a CSRD report) are on `carbon-ai.html`; Anatomy is drawn from the calculator's own numbers and fetched only as its section comes near
-
 ### 🛠️ Skills & Education
 - Evidence-first: every tool's proof is public work that shows it, or it says there is none; real field numbers instead of percentages
 - Areas of expertise, and ESG frameworks and standards (SBTi, CDP, GHG Protocol, TCFD, TNFD, etc.)
 - A PhD in Sustainable Development and Climate Change in progress at IUSS Pavia, master's degrees in Environmental Sciences and Industrial Engineering, and a Bachelor's in Geology, each with its dates, institution and what it held
 - Professional certifications (ESG Specialist, Google Data Analytics, etc.), each with its issuer, date and what it covered, written from `content/profile.json`; a certificate links its issuer's verification page as soon as its `verifyUrl` is filled in
+
+### ⚡ EcoPrompt Coach
+- You Draw It, the homepage's one chart from the EcoPrompt Coach research, with a link to the coach on `carbon-ai.html` and to the newer app and its code. It is drawn as wide as it is shown, so every label is 11px or more on a phone (they were about 5px)
+- The calculator and Anatomy of a Prompt (where one query lands on a CSRD report) are on `carbon-ai.html`; Anatomy is drawn from the calculator's own numbers and fetched only as its section comes near
 
 ### 📧 Contact
 - Direct contact details, social links and the contact form (Google Apps Script backend, honeypot, rate limits; works without JavaScript by posting to the same endpoint)
@@ -187,9 +186,13 @@ The suites, and the failure each one exists to prevent:
   11px or more inside the drawing, from a 320px phone to a desktop; nothing
   tells a reader to drag the grid, which is a dropdown.
 - **`sections.test.js`** — the shorter homepage, and its one rule: no fact
-  leaves the site. Seven sections numbered 01 to 07, the Field Notes' links
-  inside About (each note whole on its own page, one press away) and
-  Education inside Skills (`#notes` and `#education` still addresses), and no call-to-action band between them; experience as short
+  leaves the site. Six sections numbered 01 to 06, the work first: the
+  doctorate, the six cards and the Field Notes' links in section 01 (each
+  note whole on its own page, one press away), the journey inside About and
+  Education inside Skills (`#notes`, `#journey` and `#education` still
+  addresses), and no call-to-action band between them; the doctorate in the
+  research page's own words; the project photos held until a reader is
+  within 300px of the cards; experience as short
   cards at every width, each More button a real button named for its role,
   every card whole without JavaScript and in print; the contact form, and
   nothing after it (the Assay's box, and the line to The Brief that
@@ -274,7 +277,7 @@ The suites, and the failure each one exists to prevent:
   nothing, and with one, the quote, its figures marked, who said it and the
   source.
 - **`widgets.test.js`** — the case studies' two games: nothing fetched until
-  a host is within a screen of view, then the stylesheet before the script;
+  a host is within 300px of view, then the stylesheet before the script;
   the module runs without `script.js` (and with storage refused), wires a
   host before showing it, plays a round with one scoreboard and no second
   slider, never counts a re-drilled strike, draws no blind-drilling rate to
@@ -282,7 +285,8 @@ The suites, and the failure each one exists to prevent:
   low-energy mode, and sizes its drawing labels for the scale they are
   drawn at, so a phone reads them at 11px or more. `npm run smoke` plays both
   in Chromium and measures those labels at 390 and 320px.
-- **`phone.test.js`** — the journey map follows the stop across a reading
+- **`phone.test.js`** — the journey map is fetched as a reader nears About,
+  not on arrival or by a scroll; it follows the stop across a reading
   line (below a phone's pinned band), not the next one arriving, zooms in
   further on a narrow band where the stops are close, keeps every name 11 to
   14px on screen and jumps under low-energy mode; You Draw It is drawn as
@@ -401,8 +405,9 @@ The suites, and the failure each one exists to prevent:
 - **`firstview.test.js`** — the hero's at-a-glance strip is exactly what
   `content/profile.json` says (a `null` fact is not drawn; a stand-in such as
   "TBC", a misspelt key or an impossible date fails validation), the hero has
-  one primary action, the nav six links with no numbers, the play index sits
-  out of the first view, and the nav lights Work on the homepage's projects.
+  one primary action, the nav six links with no numbers, in the order the
+  page is read, the play index sits out of the first view, and the nav
+  lights Case studies on the homepage's projects.
   `npm run smoke` checks that the figures, the caption, the strip and the
   primary action are on the first screen at 1440×900 and 390×844 and in two
   laptop windows, 1366×657 and 1280×720.
@@ -514,7 +519,9 @@ later runs, and closed with a comment once nothing is. Each check is
 - **The owner's switches.** The contact form's deployment (the address in
   `script.js`) runs the repository's `Code.gs`: `GET ?action=health` answers
   with its `CODE_VERSION`, and older scripts are told apart by what they
-  answer instead. The form end to end, once `HEALTH_URL` is set. The open
+  answer instead; where Google turns the visitor away before the script
+  runs (HTTP 401 or 403), the issue names the access setting to check. The
+  form end to end, once `HEALTH_URL` is set. The open
   counts' secret is set (the workflow passes only "true" or "false"), and
   `content/stats.json` holds a week, written within the last nine days.
 - **`npm audit`** at high or critical. Every dependency here is a dev
@@ -580,7 +587,7 @@ Everything derived now comes from `content/`:
 | `content/profile.json` | the homepage's JSON-LD (the Person, with the certificates as `hasCredential`, and the WebSite), `sitemap.xml`, the homepage's at-a-glance strip, its certificates and its core log's depths, the shared shell's call to action on every page but the homepage, the CV, the facts `content.test.js` holds every page to |
 | `content/projects.json` | `case-studies.html` (with each case study's photos, game and findings), the homepage's six project cards (every case study not marked `homepageCard: false`), and each case study's headline result on the CV |
 | `content/lenses.json` | the views by field of work (`water`, `climate-risk`, `sustainable-ai`, `esg-csrd`) |
-| `content/research.json` | `research.html`, the CV's public work, and `carbon-ai.html`'s JSON-LD (the coach as a SoftwareApplication) |
+| `content/research.json` | `research.html`, the homepage's block on the doctorate (`now`), the CV's public work, and `carbon-ai.html`'s JSON-LD (the coach as a SoftwareApplication) |
 | `content/notes/*.md` | a page per note, `notes/<slug>.html`; `feed.xml`; the homepage's links to the newest three; their entries in `sitemap.xml`; and each note's Article in its JSON-LD (and, by `npm run og`, its preview card) |
 | `content/testimonials.json` | the homepage's testimonials, once there is one |
 | `content/claims.json` | `claims.html` ("Check my numbers"), and the `data-claim` mark on every figure a generated page prints from `content/` |
@@ -595,8 +602,8 @@ npm run build:check       # fail if a generated file is out of date (runs in CI)
 editorial pages, and templating over their hand-tuned markup to remove
 duplication a test already catches would trade a small problem for a large one.
 The exceptions are regions the generator writes between markers: in
-`index.html` the JSON-LD block, the at-a-glance strip, the six project
-cards, the field notes' links, the certificates and the testimonials, and in
+`index.html` the JSON-LD block, the at-a-glance strip, the doctorate's
+block, the six project cards, the field notes' links, the certificates and the testimonials, and in
 place, each core-log layer's depths and the date in the log's head.
 `content.test.js` holds them to `content/` instead. `carbon-ai.html` and
 `404.html` are hand-authored too, bar the shared shell: the generator writes
@@ -989,8 +996,8 @@ same page view. This is the whole of one, exactly as `count.js` sends it:
 | `v` | `1`, the version of this format |
 | `page` | the page's file name without `.html` (`index`, `case-studies`, `research`, `claims`, `carbon-ai`, `field-report`, `stats`), or the name a page gives itself with `data-page`: `404`, and a field note's `note-` and its slug |
 | `lens` | the `?lens=` the page view arrived with, or `""` |
-| `deepest` | the id of the furthest top-level part of `<main>` that came on screen: on the homepage one of its seven sections, from `journey` to `contact`; `csGrid` on the case studies; `""` on the pages that have no such part |
-| `features` | up to 20 distinct names of things used: the site's `data-analytics` hooks (33 today, such as `cv-download-hero` and `receipt-open`), `cv-download` once for a view that used any CV link (the CV-downloads figure counts page views), `cv-download-terminal` when the field terminal's `cv` command fetches the CV, `module-<name>` for each on-demand module fetched and `contact-form-submit` |
+| `deepest` | the id of the furthest top-level part of `<main>` that came on screen: on the homepage one of its six sections, from `projects` to `contact`; `csGrid` on the case studies; `""` on the pages that have no such part |
+| `features` | up to 20 distinct names of things used: the site's `data-analytics` hooks (32 today, such as `cv-download-hero` and `receipt-open`), `cv-download` once for a view that used any CV link (the CV-downloads figure counts page views), `cv-download-terminal` when the field terminal's `cv` command fetches the CV, `module-<name>` for each on-demand module fetched and `contact-form-submit` |
 | `ref` | the referring site's host only (`www.linkedin.com`); `""` if there was none, or it was this site |
 | `vp` | the browser window's width as a class: `s` under 600 px, `m` under 1024 px, `l` wider |
 | `kb` | whole KB this page view transferred, from the browser's Resource Timing API, so a cached revisit counts as the near-zero it is |
@@ -1180,10 +1187,13 @@ fonts are counted as-is. The first view is `index.html`, its stylesheet, the
 core script, the visit counter, the four font files, the icon and the one
 preloaded hero image: the 1600px WebP on a desktop, its 800px AVIF copy on
 a phone, which is why each has a budget. Everything else is fetched only when it is reached: the
-journey map on the first scroll, the portrait and the six project photos as
-you get to them (a 480px copy wherever that is enough), a case study's photos
+six project photos, the portrait and the journey map as you get to them (a
+480px copy of a photo wherever that is enough), a case study's photos
 when its row is opened, the remaining hero
-backgrounds when the rotation needs them. So "every image in the repository" is what the repository
+backgrounds when the rotation needs them. The project cards come straight
+after the hero, inside the distance at which a browser's own lazy loading
+starts, and all six photos (123 KB) came with the first view; `style.css`
+holds them back until the reader is within 300px of the cards. So "every image in the repository" is what the repository
 holds, not the cost of arriving.
 
 **On-demand modules.** About two thirds of the site's JavaScript serves
@@ -1195,10 +1205,10 @@ few data files features read, is fetched the moment it is first needed:
 | Module | Loads when | Gzipped |
 |---|---|---|
 | `modules/interactives.js` (+ `ai-carbon-data.js`) | section 05 or the footer receipt comes within a screen of the viewport, or a deep link lands there | ~17 KB |
-| `modules/dossier.js` (+ `dossier.css`) | on `case-studies.html`, a game's host comes within a screen of view (the page's own loader, not `script.js`) | ~9 KB |
+| `modules/dossier.js` (+ `dossier.css`) | on `case-studies.html`, a game's host comes within 300px of view (the page's own loader, not `script.js`) | ~9 KB |
 | `modules/terminal.js` | the backtick key or the footer button | ~4 KB |
 | `modules/anatomy.css` + `anatomy.js`, on `carbon-ai.html` | Anatomy of a Prompt comes within 400px of the screen (`carbon-ai.js` fetches them) | ~5 KB |
-| `assets/journey-map.svg` | the first sign a reader is heading down the page: a scroll, a key, a touch, or a deep link | ~5 KB |
+| `assets/journey-map.svg` | About, which the journey is a part of, comes within 300px of view, or a deep link lands there | ~5 KB |
 | `assets/timezones.json` | the journey map arrives, for its "you?" mark (the zone is looked up in the page, never sent) | ~2 KB |
 <!-- MODULE-TABLE:END -->
 

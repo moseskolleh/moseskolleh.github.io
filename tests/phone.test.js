@@ -79,11 +79,12 @@ const webpSize = (rel) => {
         const svgMarkup = read('assets/journey-map.svg');
         const observers = [];
         let place = null;
+        let fetches = 0;
         const frame = { w: 340, h: 170 };
         const { window, errors } = run('dark', {
             before: (w) => {
                 w.fetch = (url) => (String(url) === 'assets/journey-map.svg'
-                    ? Promise.resolve({ ok: true, text: () => Promise.resolve(svgMarkup) })
+                    ? (fetches++, Promise.resolve({ ok: true, text: () => Promise.resolve(svgMarkup) }))
                     : Promise.resolve({ ok: false, json: () => Promise.resolve(null) }));
                 w.IntersectionObserver = class {
                     constructor(cb, opts) { this.cb = cb; this.opts = opts || {}; this.targets = []; observers.push(this); }
@@ -109,18 +110,29 @@ const webpSize = (rel) => {
         // Each stop 290px tall, its name 25px down (under the coordinates).
         const stack = (tops) => stops.forEach((s, i) => {
             place(s, 25, tops[i], 367, tops[i] + 290);
-            place(s.querySelector('h3'), 45, tops[i] + 25, 347, tops[i] + 55);
+            place(s.querySelector('h4'), 45, tops[i] + 25, 347, tops[i] + 55);
         });
 
+        // The journey came first on the page, and the first scroll fetched
+        // its map. The projects come before it now, so a scroll says only
+        // that they are being read: nearing About is what fetches it.
+        const about = doc.getElementById('about');
+        const gate = observers.find(o => o.targets.includes(about) && o.opts.rootMargin === '300px 0px');
         window.dispatchEvent(new window.Event('scroll'));
+        if (gate) gate.cb([{ target: about, isIntersecting: false }]);
+        await wait(30);
+        assert(!!gate && about.contains(mapBox) && fetches === 0 && !doc.querySelector('#journeyMapFrame svg'),
+            `Map: neither arriving nor reading the projects fetches it (${fetches} fetches)`);
+        if (gate) gate.cb([{ target: about, isIntersecting: true }]);
         await wait(30);
         const svg = doc.querySelector('#journeyMapFrame svg');
-        assert(!!svg && errors.length === 0, `Map: the first scroll fetches and draws it (${errors.map(String).join('; ').slice(0, 160) || 'no errors'})`);
+        assert(!!svg && fetches === 1 && gate.gone && errors.length === 0,
+            `Map: coming within 300px of About fetches it, once, and draws it (${errors.map(String).join('; ').slice(0, 160) || 'no errors'})`);
 
         const watching = () => observers.filter(o => !o.gone && o.targets.length && o.targets.every(t => t.closest('.journey-stop'))).pop();
         let io = watching();
         const vh = window.innerHeight;
-        assert(!!io && parseFloat(io.opts.rootMargin) === -244 && io.targets.every(t => t.tagName === 'H3') && String(io.opts.threshold) === '0,1',
+        assert(!!io && parseFloat(io.opts.rootMargin) === -244 && io.targets.every(t => t.tagName === 'H4') && String(io.opts.threshold) === '0,1',
             `Map: on a phone it watches each stop's name cross the pinned band's edge, and come on screen (${io && io.opts.rootMargin}, ${io && io.targets.map(t => t.tagName).join(' ')})`);
 
         const active = () => { const a = doc.querySelector('.journey-stop.map-active'); return a ? a.getAttribute('data-stop') : null; };

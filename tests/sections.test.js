@@ -45,14 +45,24 @@ const profile = JSON.parse(read('content/profile.json'));
 
 (async () => {
 // ===================================================================
-// The page's shape: seven sections, numbered in order
+// The page's shape: six sections, the work first, numbered in order
 // ===================================================================
+// The work started 5 screens down a desktop and 7 down a phone, after the
+// journey, About and the core log had each told the same life; the PhD had
+// no place of its own; and the chart about AI stood between the projects
+// and the tools and degrees behind them. Now: the work, who I am and how I
+// got here, the roles, the tools and degrees, the chart, the form.
 {
     const ids = Array.from(bare.querySelectorAll('main > section')).map(s => s.id);
-    assert(ids.join() === 'journey,about,experience,projects,ecoprompt,skills,contact',
-        `Shape: seven sections, Field Notes in About and Education with Skills (${ids.join(', ')})`);
+    assert(ids.join() === 'projects,about,experience,skills,ecoprompt,contact',
+        `Shape: six sections, the work first (${ids.join(', ')})`);
     const numbers = Array.from(bare.querySelectorAll('main > section .section-index')).map(text);
-    assert(numbers.join() === '01,02,03,04,05,06,07', `Shape: the section numbers run 01 to 07 with no gap (${numbers.join(', ')})`);
+    assert(numbers.join() === '01,02,03,04,05,06', `Shape: the section numbers run 01 to 06 with no gap (${numbers.join(', ')})`);
+    // What became a part of another section is still an address: links to it
+    // are out there, in the notes and in people's messages.
+    const inside = { notes: 'projects', journey: 'about', ydi: 'ecoprompt', education: 'skills' };
+    const lost = Object.keys(inside).filter(id => !bare.getElementById(id) || bare.getElementById(id).closest('main > section').id !== inside[id]);
+    assert(lost.length === 0, `Shape: #${Object.keys(inside).join(', #')} are still addresses, in ${Object.values(inside).join(', ')} (lost: ${lost.join(', ') || 'none'})`);
     assert(!bare.querySelector('.cta-band'), 'Shape: the mid-page call-to-action band is gone (Contact is in the nav, a click away all the way down)');
     // Where the band's two actions still are.
     assert(!!bare.querySelector('.nav-menu a[href="#contact"]') && bare.querySelectorAll('a[href$="Moses_Kolleh_Sesay_CV.pdf"][download]').length >= 3,
@@ -155,14 +165,15 @@ const profile = JSON.parse(read('content/profile.json'));
         /164 water points delivered in Sierra Leone, itemised/.test(text(about)),
         'About: the 164 water points are itemised there (100 + 50 + 14), under the paragraph that claims them');
 
-    // The field notes live in About: a short link to each of the newest
-    // three, and each note whole on a page of its own, one press away (they
-    // were three folds of the whole notes here until Phase 5.1).
+    // The field notes, under the projects they come out of: a short link to
+    // each of the newest three, and each note whole on a page of its own,
+    // one press away (they were three folds of the whole notes, in About,
+    // until Phase 5.1).
     const notes = bare.getElementById('notes');
     const each = notes ? Array.from(notes.querySelectorAll('.fieldnote')) : [];
     const sources = require('../scripts/lib/content.js').loadAll().notes;
-    assert(!!notes && notes.closest('#about') === about && each.length === Math.min(3, sources.length) && sources.length >= 3,
-        `Notes: a link to each of the newest three field notes is in About (${each.length} of ${sources.length})`);
+    assert(!!notes && !!notes.closest('#projects') && each.length === Math.min(3, sources.length) && sources.length >= 3,
+        `Notes: a link to each of the newest three field notes is under the projects (${each.length} of ${sources.length})`);
     assert(!notes.querySelector('details') && !/fieldnote-body/.test(html), 'Notes: no note is folded into the homepage any more; each is a page');
     each.forEach((card) => {
         const a = card.querySelector('h3 a[href^="notes/"]');
@@ -189,6 +200,46 @@ const profile = JSON.parse(read('content/profile.json'));
 }
 
 // ===================================================================
+// The PhD leads the work, in the research page's words
+// ===================================================================
+// It is what the site's owner does now, and the homepage said so only in
+// passing: half a sentence under the hero, one in About, a stop, a layer
+// and a degree. Moses settled its wording for research.html in October
+// 2026, so the homepage says nothing of its own: build-content.js writes
+// this block from the same entry (content/research.json, now).
+{
+    const now = JSON.parse(read('content/research.json')).now;
+    const block = bare.querySelector('#projects .now-card');
+    const said = block ? Array.from(block.querySelectorAll(':scope > p:not(.panel-label)')).map(text) : [];
+    assert(!!block && text(block.querySelector('h3')) === now.question, `Now: the PhD's question is research.json's, word for word (${text(block && block.querySelector('h3')).slice(0, 60)}...)`);
+    assert(said.length === 1 && said[0] === `${now.why} ${now.position}`, `Now: where and with whom, in its words too ("${(said[0] || '').slice(0, 60)}...")`);
+    const time = block && block.querySelector('.panel-label time');
+    assert(!!time && time.getAttribute('datetime') === now.asOf && /^Now researching · As of \w+ \d{4}$/.test(text(block.querySelector('.panel-label'))),
+        `Now: it carries its date, so an old one shows its age (${text(block && block.querySelector('.panel-label'))})`);
+    const more = block ? Array.from(block.querySelectorAll('a')).map(a => a.getAttribute('href')) : [];
+    assert(more.join() === 'research.html#phd' && !!new JSDOM(read('research.html')).window.document.getElementById('phd'),
+        `Now: one link, to the rest of it on the research page (${more.join(', ')})`);
+    // First in the section, before the line that introduces the projects.
+    const order = Array.from(bare.querySelectorAll('#projects .now-card, #projects .section-cta, #projects .projects-list, #projects #notes')).map(el => el.id || el.classList[0]);
+    const inOrder = order.join() === 'now-card,section-description,projects-list,notes';
+    assert(inOrder, `Now: it comes first, then the projects under their line of introduction, then the field notes (${order.join(', ')})`);
+}
+
+// ===================================================================
+// The journey: a part of About, whole
+// ===================================================================
+{
+    const journey = bare.getElementById('journey');
+    const stops = Array.from(journey.querySelectorAll('.journey-stop'));
+    assert(journey.tagName !== 'SECTION' && !journey.querySelector('.section-index') && text(journey.querySelector('h3')) === 'The Journey',
+        'Journey: a part of About, with a heading of its own and no number');
+    assert(stops.length === 6 && stops.every(s => s.querySelectorAll('h4').length === 1 && !s.querySelector('h3')),
+        `Journey: all six stops, each a heading one step under it (${stops.map(s => text(s.querySelector('h4'))).join('; ')})`);
+    const about = bare.querySelector('#about .about-grid');
+    assert(!!(about.compareDocumentPosition(journey) & 4), 'Journey: after who I am, not before it');
+}
+
+// ===================================================================
 // Projects: what left the cards is on the case studies
 // ===================================================================
 {
@@ -206,6 +257,41 @@ const profile = JSON.parse(read('content/profile.json'));
     assert(!!intro && intro.querySelectorAll('a[href="case-studies.html"]').length === 1 && lensLinks.join() === lensIds.join() &&
             !bare.querySelector('#projects .section-header > p:nth-of-type(2)'),
         `Projects: one line of introduction, still with the case studies and every lens, in lenses.json's order (${lensLinks.join(', ')})`);
+}
+
+// ===================================================================
+// The project photos: not fetched with the hero
+// ===================================================================
+// The cards come straight after the hero, and a browser's own lazy loading
+// starts over a screen ahead: left to it, all six photos (123 KB) came with
+// the first view, half as much again as the site says that weighs. style.css
+// holds them until script.js marks their list, 300px ahead of the reader.
+// (smoke.js watches the requests themselves, in a real browser.)
+{
+    assert(/@media screen \{\s*html\.js \.projects-list:not\(\.near\) img \{\s*display: none;\s*\}\s*\}/.test(css),
+        'Photos: held on a screen, where script.js runs, and nowhere else: printed, or without it, they show');
+    const boxes = Array.from(bare.querySelectorAll('.projects-list img')).map(img => img.parentElement);
+    assert(boxes.length === 6 && boxes.every(b => b.matches('.project-photo')) && /\.project-photo \{[^}]*aspect-ratio: 1;/.test(css),
+        `Photos: each has a box of its own size, so nothing moves when it comes (${boxes.length})`);
+    const watching = [];
+    const { window } = run('dark', {
+        before: (w) => {
+            w.IntersectionObserver = class {
+                constructor(cb, opts) { this.cb = cb; this.opts = opts || {}; this.targets = []; watching.push(this); }
+                observe(t) { this.targets.push(t); }
+                unobserve() {}
+                disconnect() { this.gone = true; }
+            };
+        }
+    });
+    const list = window.document.querySelector('.projects-list');
+    const io = watching.find(o => o.targets.length === 1 && o.targets[0] === list && !o.opts.threshold);
+    assert(!!io && io.opts.rootMargin === '300px 0px' && !list.classList.contains('near'), `Photos: held on arrival, for a reader within 300px of them (${io && io.opts.rootMargin})`);
+    io.cb([{ target: list, isIntersecting: false }]);
+    assert(!list.classList.contains('near') && !io.gone, 'Photos: held while the reader is still on the hero');
+    io.cb([{ target: list, isIntersecting: true }]);
+    assert(list.classList.contains('near') && io.gone, 'Photos: on their way once the reader comes near, and never held again');
+    window.close();
 }
 
 // ===================================================================

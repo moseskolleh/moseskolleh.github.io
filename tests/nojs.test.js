@@ -387,7 +387,11 @@ async function takeoverCase(label, markJs) {
     // The experience cards fold under html.js; the takeover puts it back.
     const cards = Array.from(doc.querySelectorAll('#experience .timeline-content')).filter(c => c.querySelector(':scope > .corelog-more'));
     const open = cards.filter(c => c.classList.contains('is-open') && c.querySelector('.corelog-more').getAttribute('aria-expanded') === 'true');
+    // style.css holds the projects' photos under html.js until this marks
+    // their list.
+    const photos = doc.querySelector('.projects-list').classList.contains('near');
     if (markJs) {
+        assert(!photos, `${label}: the projects' photos wait for the reader to come near`);
         assert(reveals.some(el => !el.classList.contains('visible')), `${label}: reveals still wait to scroll into view`);
         assert(cards.length > 0 && open.length === 0, `${label}: the experience cards start short, each a press from the rest (${open.length} of ${cards.length} open)`);
     } else {
@@ -398,6 +402,7 @@ async function takeoverCase(label, markJs) {
         // They were on screen whole; the mark must not fold them under the reader.
         assert(cards.length > 0 && open.length === cards.length && cards.every(c => /^Less/.test(c.querySelector('.corelog-more').textContent)),
             `${label}: every experience card the reader has seen whole stays open, its button offering Less (${open.length} of ${cards.length} open)`);
+        assert(photos, `${label}: the projects' photos, on show already, stay on show`);
     }
     await tick(0);   // let the counters' microtask run before the window goes
     window.close();

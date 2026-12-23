@@ -54,14 +54,14 @@
             print('run \'map\' to fly the route.');
         },
         projects: () => {
-            ['Sustainable AI Framework — Digital Society School × Ministry of Finance (2025–2026)',
-             'Coastal Water Pollution — drivers across 10,226 sub-basins (MARINA-Multi, WUR); storylines for Africa\'s coasts',
-             'Flood-Resilient Wuppertal — don\'t let the Schwebebahn become a boat',
+            ['Flood-Resilient Wuppertal — don\'t let the Schwebebahn become a boat',
              'UN Disaster Risk Reduction — Sendai Framework data, Bonn',
+             'Coastal Water Pollution — drivers across 10,226 sub-basins (MARINA-Multi, WUR); storylines for Africa\'s coasts',
              'Soft Path Water Management — beyond cement, steel and pipes',
-             'Groundwater Potential Mapping — survey-sited holes: 70% struck water'
+             'Groundwater Potential Mapping — survey-sited holes: 70% struck water',
+             'Sustainable AI Framework — Digital Society School × Ministry of Finance (2025–2026)'
             ].forEach((p, i) => print(`  [${i + 1}] ${p}`));
-            print('cards in section 04 — PROJECTS. the whole of each: case-studies.html');
+            print('cards in section 01 — RESEARCH & PROJECTS. the whole of each: case-studies.html');
         },
         co2: () => {
             const badge = document.getElementById('carbonBadgeText');
