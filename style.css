@@ -1697,8 +1697,7 @@ html.js .timeline-date { padding-right: 64px; }
     margin-bottom: 22px;
 }
 
-/* The PhD leads, as the question it asks: where and with whom beside it on
-   a desktop, under it on a phone. */
+/* The PhD leads, as the question it asks. */
 .now-card,
 .project-card {
     background: var(--card-bg);
@@ -1741,8 +1740,7 @@ html.js .timeline-date { padding-right: 64px; }
     }
 }
 
-/* One card per case study (content/projects.json): three across on a
-   desktop, two on a tablet, one on a phone, each photo a thumbnail. */
+/* One card per case study (content/projects.json). */
 .projects-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3824,8 +3822,7 @@ html.light-mode .journey-you-readout {
     }
 }
 
-/* The cards' one line of introduction, between them and the PhD, ruled
-   like a result: on to the case studies, whole or by lens. */
+/* The cards' line of introduction, ruled like a result. */
 .section-cta {
     margin: 18px 0;
     padding: 10px 16px;
