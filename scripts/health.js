@@ -249,9 +249,13 @@ async function ask(ctx, url) {
  * {"status":"ok",...}, for any GET (from August 2026), and since the visit
  * counter, "refused" to ?action=stats without its token. Since the health
  * check, ?action=health answers with the file's version.
+ *
+ * A script cannot set a status, so a 401 or 403 is never its reply: it is
+ * Google turning the visitor away before the script runs.
  */
 function readAnswer(a) {
     if (a.status === 404) return 'gone';
+    if (a.status === 401 || a.status === 403) return 'denied';
     if (a.status >= 400) return 'error';
     if (a.json && typeof a.json.version === 'string') return 'versioned';
     if (a.json && a.json.status === 'refused') return 'refused';
@@ -263,11 +267,13 @@ function readAnswer(a) {
 
 const BAD_ANSWERS = {
     gone: 'answers 404: the deployment has been deleted, or the address in script.js is not its address. Every message fails',
-    error: 'answers with an error instead of the script\'s reply. Every message may fail; the Apps Script\'s Executions log says why',
+    denied: 'turns away a visitor who is not signed in to Google (HTTP {status}) before the script runs, so every message fails and no visit is counted. Check that "Who has access" is "Anyone" (Deploy, Manage deployments); the Executions log does not show these',
+    error: 'answers HTTP {status} instead of the script\'s reply. Every message may fail; if the script ran, its Executions log says why',
     signin: 'asks for a Google sign-in: the web app is not deployed with access "Anyone", so every message fails',
     old: 'runs an old version of the script (its page says "Form Response Capture API" and names the spreadsheet), which may record any POST as a contact message and email it: with the visit counter on every page, that is a row and an email per page view. Publish the current Code.gs at once',
     unknown: 'answers with something other than the script\'s JSON'
 };
+const badAnswer = (a) => (BAD_ANSWERS[readAnswer(a)] || BAD_ANSWERS.unknown).replace('{status}', a.status);
 
 // ------------------------------------------------------------------
 // The live site is main
@@ -569,9 +575,9 @@ async function checkDeployment(ctx) {
             return result('deployment', title, 'waiting', 'The deployment runs a Code.gs from before the visit counter: nothing the site counts is kept, and ?action=stats answers with the plain health check. Publish the current file as a new version of the existing deployment.',
                 { items: publish.concat(itemsFor(ctx.checklist, NEEDS.counter)) });
         }
-        return result('deployment', title, 'fail', `?action=stats ${BAD_ANSWERS[counter] || BAD_ANSWERS.unknown}.`, { items: publish });
+        return result('deployment', title, 'fail', `?action=stats ${badAnswer(stats)}.`, { items: publish });
     }
-    return result('deployment', title, 'fail', `The deployment ${BAD_ANSWERS[said] || BAD_ANSWERS.unknown}.`, { items: publish });
+    return result('deployment', title, 'fail', `The deployment ${badAnswer(health)}.`, { items: publish });
 }
 
 async function checkContact(ctx) {
@@ -593,9 +599,12 @@ async function checkContact(ctx) {
     let reply;
     try {
         const a = await ask(ctx, version.href);
-        if (readAnswer(a) !== 'versioned') {
-            return result('contact', title, 'waiting', `The deployment at ${host} has no health check yet, so nothing was sent: publish the current Code.gs.`,
-                { items: itemsFor(ctx.checklist, NEEDS.publish) });
+        const said = readAnswer(a);
+        if (said !== 'versioned') {
+            return result('contact', title, 'waiting', said === 'denied'
+                ? `Nothing was sent: the deployment at ${host} ${badAnswer(a)}.`
+                : `The deployment at ${host} has no health check yet, so nothing was sent: publish the current Code.gs.`,
+            { items: itemsFor(ctx.checklist, NEEDS.publish) });
         }
         const post = new URL(url.href);
         post.searchParams.set('action', 'health');

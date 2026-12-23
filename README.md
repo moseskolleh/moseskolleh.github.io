@@ -514,7 +514,9 @@ later runs, and closed with a comment once nothing is. Each check is
 - **The owner's switches.** The contact form's deployment (the address in
   `script.js`) runs the repository's `Code.gs`: `GET ?action=health` answers
   with its `CODE_VERSION`, and older scripts are told apart by what they
-  answer instead. The form end to end, once `HEALTH_URL` is set. The open
+  answer instead; where Google turns the visitor away before the script
+  runs (HTTP 401 or 403), the issue names the access setting to check. The
+  form end to end, once `HEALTH_URL` is set. The open
   counts' secret is set (the workflow passes only "true" or "false"), and
   `content/stats.json` holds a week, written within the last nine days.
 - **`npm audit`** at high or critical. Every dependency here is a dev
