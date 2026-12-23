@@ -711,11 +711,10 @@ the steps below.
     between their neighbours (the parallels were 60 points each).
 
 **Phase 1 — wave 2.** Built and tested, and switched on since 2026-12-23,
-when Moses published the new `Code.gs`. Its "done when" still waits on him:
-nobody has yet looked whether the counts arrive daily, which needs
-`STATS_TOKEN` (owner checklist S1), and `stats.html` fills once the secret
-`STATS_SOURCE_URL` is set (S2) and a first full week has ended. The payload
-test is green. The wave's review confirmed 29 findings, one a blocker (the
+when Moses published the new `Code.gs`. Its "done when" still waits on Moses:
+nobody has yet looked whether the counts arrive daily (owner checklist S1),
+and `stats.html` fills once the secret `STATS_SOURCE_URL` is set (S2) and a
+first full week has ended. The payload test is green. The wave's review confirmed 29 findings, one a blocker (the
 raw daily totals were readable by anyone while `stats.html` promised no
 single day's count is ever published); all are fixed, and what they changed
 is folded into the steps below and 6.6-6.7.

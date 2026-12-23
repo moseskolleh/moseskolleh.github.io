@@ -540,9 +540,9 @@ naming the repository's owner, who is notified of it. A week like the one
 before edits the issue quietly. Locally, `npm run health -- --dry-run`
 prints the report and posts nothing.
 
-**The contact form, end to end.** Once the current `Code.gs` is published,
-give the Apps Script a second token, `HEALTH_TOKEN` (any long random
-string, not `STATS_TOKEN`), and make the web app URL with
+**The contact form, end to end.** Give the Apps Script a second token,
+`HEALTH_TOKEN` (any long random string, not `STATS_TOKEN`), and make the web
+app URL with
 `?action=health&token=<that string>` a repository secret, `HEALTH_URL`.
 Each week the check then asks the deployment for its version, and only if
 it has the health check sends one test message (from an address of its own
@@ -939,17 +939,16 @@ a named referrer under 5 or any field it does not know gets into
 `content/stats.json`.
 
 To fill the page, first give the Apps Script a `STATS_TOKEN` script property
-(any long random string); the live deployment has had `?action=count` and
-`?action=stats` since 2026-12-23. `?action=stats` answers only
-a request with `&token=` set to that string: its rows are not suppressed, and
-the deployment's address is in `count.js` on every page. Then make the web
-app URL with `?action=stats&token=<the string>` a repository **secret**
+(any long random string). `?action=stats` answers only a request with
+`&token=` set to that string: its rows are not suppressed, and the
+deployment's address is in `count.js` on every page. Then make the web app
+URL with `?action=stats&token=<the string>` a repository **secret**
 `STATS_SOURCE_URL` (Settings → Secrets and variables → Actions). Do it in
 that order: without the right token the script answers `refused`, and the
 Action fails on that rather than mistake it for an empty week. The `Daily`
-sheet published as CSV also works as the source, but a
-published tab is readable by anyone who has its link, which `stats.html`
-says is not the case. Until the secret is set, the Action says so and
+sheet published as CSV also works as the source, but a published tab is
+readable by anyone who has its link, which `stats.html` says is not the
+case. Until the secret is set, the Action says so and
 commits nothing, and the page says it has no figures yet; the run stays
 green, but leaves a notice and a line in its summary saying why, and the
 weekly health issue lists the open counts as waiting. The steps, and
@@ -977,9 +976,9 @@ gzipped), loaded deferred on every page and counted in each page's budget.
 **Status.** Built, tested and on `main`, which the live site is built from,
 since pull request #49 was merged (2026-09-27), and switched on since
 2026-12-23, when the live Apps Script was published with the counter's code.
-Before that the counts reached an older script, which kept no totals. None
-reach `stats.html` until the script has its `STATS_TOKEN` and the repository
-its secret (items S1 and S2 in
+Before that the counts reached an older script, which kept no totals. The
+totals reach `stats.html` once the script has its `STATS_TOKEN` and the
+repository its secret (items S1 and S2 in
 [docs/owner-checklist.md](docs/owner-checklist.md)).
 
 **What one page view sends.** One POST, the first time the page is hidden or
