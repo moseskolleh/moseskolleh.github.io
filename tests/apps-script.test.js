@@ -163,10 +163,10 @@ function world(props = {}, options = {}) {
             }
         },
         SpreadsheetApp: {
-            // One spreadsheet exists; any other id opens nothing, and says so
-            // by throwing, as Google's own does.
+            // One spreadsheet exists. Any other id opens nothing, and says so
+            // by throwing, as Google's own does, with the id in the message.
             openById: (id) => {
-                if (id !== 'sheet-id') throw new Error('You do not have permission to access the requested document.');
+                if (id !== 'sheet-id') throw new Error(`Could not open the document with id ${id}`);
                 return spreadsheet;
             },
             // The one the script was opened from; a script of its own has none.
@@ -276,16 +276,24 @@ const postForm = (w, data) => w.ctx.doPost({ postData: { type: 'application/x-ww
     assert(reachable.join() === meant.join(),
         `Reach: a visitor's page can call doGet, doPost and the editor's functions, nothing else (also: ${reachable.filter(n => !meant.includes(n)).join(', ') || 'none'}; a helper's name ends in an underscore)`);
 
+    // What a page gets back is what the function returns, or the text of the
+    // error it throws. Once with a sheet that opens, once with one that does not.
     const TOKENS = { STATS_TOKEN: 'the-stats-token', HEALTH_TOKEN: 'the-health-token', TURNSTILE_SECRET: 'the-turnstile-secret' };
     const theirs = { spreadsheetId: 'sheet-id', sheetName: 'Responses', ownerEmail: 'victim@example.com' };
-    const w = world(TOKENS);
-    const settings = JSON.stringify(w.stored);
-    const said = fromEditor.map(n => JSON.stringify(w.ctx[n]({ ...valid, ...theirs }, theirs, theirs)) || '').join('\n');
-    const secrets = Object.values(w.stored).filter(v => said.includes(v));
-    assert(secrets.length === 0, `Reach: none of the editor's functions hands back a setting (${secrets.length} found)`);
-    assert(w.mail.every(m => m.to === 'owner@example.com') && !JSON.stringify([...w.sheets.values()].map(t => t.rows)).includes(valid.message),
-        'Reach: ...and none of them emails or records what the caller passed in');
-    assert(JSON.stringify(w.stored) === settings, 'Reach: ...or changes a setting that is there');
+    const working = world(TOKENS);
+    const broken = world({ ...TOKENS, SPREADSHEET_ID: 'an-id-that-opens-nothing' }, { standalone: true });
+    for (const [which, w] of [['with a sheet that opens', working], ['with one that does not', broken]]) {
+        const settings = JSON.stringify(w.stored);
+        const told = fromEditor.filter(n => {
+            let back;
+            try { back = JSON.stringify(w.ctx[n]({ ...valid, ...theirs }, theirs, theirs)) || ''; } catch (e) { back = e.message; }
+            return Object.values(w.stored).some(v => back.includes(v));
+        });
+        assert(told.length === 0, `Reach: ${which}, none of the editor's functions tells a visitor a setting (${told.join(', ') || 'none'})`);
+        assert(w.mail.every(m => m.to === 'owner@example.com') && !JSON.stringify([...w.sheets.values()].map(t => t.rows)).includes(valid.message),
+            'Reach: ...and none of them emails or records what the caller passed in');
+        assert(JSON.stringify(w.stored) === settings, 'Reach: ...or changes a setting that is there');
+    }
 }
 
 // --- setUp(): the two required settings, without looking up an id ---------

@@ -225,9 +225,9 @@ README under "The visit counter and privacy".
     `SPREADSHEET_ID` and `OWNER_EMAIL`. Keep it: S2 needs it, and it goes
     nowhere else.
   - *Where:* this is the same publish as C2: paste the current
-    `google-apps-script/Code.gs`, then **Deploy → Manage deployments** →
-    the active Web app deployment → **Edit** → **Version: New version** →
-    **Deploy**. It must be a new version of the *existing* deployment, not a
+    `google-apps-script/Code.gs`, run `setUp` once (C2, step 2), then
+    **Deploy → Manage deployments** → the active Web app deployment →
+    **Edit** → **Version: New version** → **Deploy**. It must be a new version of the *existing* deployment, not a
     **New deployment**: that would get a new URL, and `script.js`,
     `index.html`, `count.js` and `STATS_SOURCE_URL` would all have to change.
   - *Then:* in the editor, pick `testCounter` in the function menu and press

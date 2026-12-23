@@ -41,11 +41,11 @@
  *      read the tokens below that way, or had this account email anyone.
  *      Every helper now ends in an underscore. What does not is doGet,
  *      doPost and the functions run from the editor, which take nothing
- *      from the caller and hand back no setting.
+ *      from the caller and hand back no setting, nor an error's text.
  *
  * CONFIGURATION lives in Script Properties, not in this file, so a fork of
  * the repository never carries someone else's sheet id or secrets. setUp(),
- * run once from the editor, fills in the two that are required. They are in:
+ * run once from the editor, fills in the two that are required. All are in:
  *
  *   Extensions → Apps Script → Project Settings → Script Properties
  *
@@ -83,7 +83,7 @@
 // digits of the SHA-256 of this file with the quotes below left empty;
 // tests/apps-script.test.js fails until it matches, and
 // `npm run health -- --code-version` prints the value to put here.
-var CODE_VERSION = 'd16bd7ad34aa';
+var CODE_VERSION = 'c82ad96d2da1';
 
 var DEFAULT_SHEET_NAME = 'Responses';
 var HEADERS = ['Timestamp', 'Name', 'Email', 'Subject', 'Message', 'Source'];
@@ -948,7 +948,10 @@ function handleSubmission_(data, config, mode) {
 // ---------------------------------------------------------------------------
 
 /**
- * Verifies configuration and connectivity without writing anything.
+ * Checks the settings, and that the sheet opens. It records no submission,
+ * though its first run creates the tab and its header row. What it finds is
+ * logged and not returned: a visitor's page could call this, and an error's
+ * text can name the sheet's id.
  */
 function testConfiguration() {
   var config = getConfig_();
@@ -967,7 +970,6 @@ function testConfiguration() {
   }
 
   Logger.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'Configuration OK');
-  return problems;
 }
 
 /**
@@ -1044,7 +1046,12 @@ function testCounter() {
       })
     }
   });
-  var rows = readDaily_(getConfig_(), DAILY_TEST_SHEET).filter(function (r) { return r[0] === todayString_(); });
+  var rows = [];
+  try {
+    rows = readDaily_(getConfig_(), DAILY_TEST_SHEET).filter(function (r) { return r[0] === todayString_(); });
+  } catch (err) {
+    Logger.log('Cannot open the sheet: ' + err.message);   // logged, not thrown to the caller
+  }
   Logger.log(rows.length
     ? 'Counter OK: ' + rows.length + ' DailyTest rows for today, e.g. ' + JSON.stringify(rows[0])
     : 'Nothing was recorded. Check the execution log.');
