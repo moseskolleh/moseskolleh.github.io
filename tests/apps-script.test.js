@@ -316,7 +316,8 @@ const postForm = (w, data) => w.ctx.doPost({ postData: { type: 'application/x-ww
 
     const typo = world({ SPREADSHEET_ID: 'not-the-id' });
     typo.ctx.setUp();
-    assert(typo.stored.SPREADSHEET_ID === 'sheet-id' && typo.logged.includes('Configuration OK'), 'Set-up: an id that opens nothing is replaced');
+    assert(typo.stored.SPREADSHEET_ID === 'sheet-id' && typo.logged.includes('Configuration OK') && /was not-the-id/.test(typo.logged[0]),
+        `Set-up: an id that opens nothing is replaced, and the log keeps the old one (${typo.logged[0]})`);
 
     const alone = world({ SPREADSHEET_ID: '' }, { standalone: true });
     alone.ctx.setUp();

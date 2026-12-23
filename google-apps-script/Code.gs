@@ -39,9 +39,10 @@
  *      a page call the script's functions by name (google.script.run),
  *      except those whose names end in an underscore. A visitor could have
  *      read the tokens below that way, or had this account email anyone.
- *      Every helper now ends in an underscore. What does not is doGet,
- *      doPost and the functions run from the editor, which take nothing
- *      from the caller and hand back no setting, nor an error's text.
+ *      Every helper now ends in an underscore. What does not is doGet and
+ *      doPost, which anyone can reach anyway, and the functions run from
+ *      the editor, which take nothing from the caller and hand back no
+ *      setting, nor an error's text.
  *
  * CONFIGURATION lives in Script Properties, not in this file, so a fork of
  * the repository never carries someone else's sheet id or secrets. setUp(),
@@ -83,7 +84,7 @@
 // digits of the SHA-256 of this file with the quotes below left empty;
 // tests/apps-script.test.js fails until it matches, and
 // `npm run health -- --code-version` prints the value to put here.
-var CODE_VERSION = 'c82ad96d2da1';
+var CODE_VERSION = '6a14002d76c9';
 
 var DEFAULT_SHEET_NAME = 'Responses';
 var HEADERS = ['Timestamp', 'Name', 'Email', 'Subject', 'Message', 'Source'];
@@ -128,14 +129,17 @@ function getConfig_() {
  * required settings, so nobody has to look up an id: the spreadsheet is the
  * one this script was opened from (Extensions → Apps Script), and the email
  * address is that of the account running it. A setting that is there and
- * works is left alone, so running it again is safe. The log says where
- * messages go, and testConfiguration() has the last word.
+ * works is left alone, so running it again is safe; an id that opens nothing
+ * is replaced, and kept in the log. The log also says where messages go, and
+ * testConfiguration() has the last word.
  */
 function setUp() {
   var props = PropertiesService.getScriptProperties();
   var own = SpreadsheetApp.getActiveSpreadsheet();
+  var id = props.getProperty('SPREADSHEET_ID');
 
-  if (own && !openSpreadsheet_(props.getProperty('SPREADSHEET_ID'))) {
+  if (own && !openSpreadsheet_(id)) {
+    if (id) Logger.log('SPREADSHEET_ID was ' + id + ', which did not open. It is now the id of this script\'s own sheet.');
     props.setProperty('SPREADSHEET_ID', own.getId());
   }
   if (!props.getProperty('OWNER_EMAIL')) {

@@ -51,7 +51,8 @@ settings it needs, it can fill in itself:
 
 `setUp` takes the sheet the script was opened from (**Extensions → Apps
 Script**) and the address of the account running it. It leaves a setting that
-is there and works as it is, so it is safe to run again.
+is there and works as it is, so it is safe to run again; an id that does not
+open is replaced, and the log keeps the old one.
 
 To send the emails to another address, or to add an optional setting:
 
@@ -377,10 +378,11 @@ hostile. `google-apps-script/README.md` explains each defence; in short:
    is answered with a page, and Google lets such a page call the script's
    functions by name, except those whose names
    [end in an underscore](https://developers.google.com/apps-script/guides/html/communication#private_functions).
-   So every helper's name does. The ones that do not (`doGet`, `doPost`,
-   `setUp`, `getWebAppUrl` and the tests) take nothing from the caller and
-   hand back no setting. End a new helper's name in an underscore;
-   `tests/apps-script.test.js` fails without it
+   So every helper's name does. The ones that do not are `doGet` and
+   `doPost`, which anyone can reach anyway, and `setUp`, `getWebAppUrl` and
+   the tests, which take nothing from the caller and hand back no setting.
+   End a new helper's name in an underscore; `tests/apps-script.test.js`
+   fails without it
 
 ---
 
