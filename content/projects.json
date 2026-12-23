@@ -34,6 +34,11 @@
     "the field report, their text edition): see onHomepage in",
     "scripts/lib/content.js. It then needs no photo, tags, location or brief.",
     "",
+    "THE ORDER. By field, in the order the hero's availability line names",
+    "them: climate and flood risk, water, then AI's footprint and ESG. Within",
+    "a field, newest first. The homepage's cards, the case studies, the field",
+    "report and the CV all follow it.",
+    "",
     "THE HOMEPAGE CARD. index.html shows each case study as a teaser card,",
     "generated from this file (npm run build:content), so the two pages cannot",
     "disagree. The card takes the title, period, location, lenses,",
@@ -58,6 +63,436 @@
   ],
 
   "caseStudies": [
+    {
+      "id": "wuppertal",
+      "title": "Flood-Resilient Wuppertal",
+      "subtitle": "Keeping a city — and its suspended railway — out of the water next time",
+      "period": "2023",
+      "location": "Wuppertal, DE",
+      "organization": "Wageningen University & Research — Academic Consultancy Training",
+      "partner": "Municipality of Wuppertal",
+      "lenses": ["climate-risk", "water"],
+      "role": "Interdisciplinary team of six",
+      "tags": ["Climate Projections", "GIS", "Risk Assessment", "Policy"],
+      "photo": { "src": "assets/img/wuppertal-resilience-1.webp", "thumb": "assets/img/wuppertal-resilience-1-480.webp", "width": 900, "height": 675,
+                 "alt": "The consultancy team riding the Wuppertal Schwebebahn" },
+      "widget": "flood",
+      "gallery": [
+        { "src": "assets/img/wuppertal-resilience-1.webp", "thumb": "assets/img/wuppertal-resilience-1-480.webp", "width": 900, "height": 675,
+          "alt": "The consultancy team inside a Schwebebahn cabin",
+          "caption": "Riding the Schwebebahn with the team — the very railway our project set out to protect.",
+          "fullCaption": "Riding the famous Schwebebahn with my interdisciplinary consultancy team during fieldwork in Wuppertal — the very railway our project set out to protect." },
+        { "src": "assets/img/wuppertal-resilience-2.webp", "width": 900, "height": 1200,
+          "alt": "Workshop sheet with sticky notes mapping flood vulnerability drivers",
+          "caption": "Mapping the drivers of flood vulnerability during a stakeholder analysis workshop.",
+          "fullCaption": "Mapping the drivers of flood vulnerability — land use, housing inequality, social cohesion — during a stakeholder analysis workshop." },
+        { "src": "assets/img/wuppertal-resilience-3.webp", "width": 900, "height": 1200, "layout": "tall",
+          "alt": "A Schwebebahn train suspended above the Wupper river",
+          "caption": "The Schwebebahn above the Wupper — the century-old railway our project set out to keep dry.",
+          "fullCaption": "The Schwebebahn gliding above the Wupper — the century-old suspension railway our project set out to keep dry." },
+        { "src": "assets/img/wuppertal-resilience-4.webp", "width": 900, "height": 675,
+          "alt": "Moses in a Schwebebahn cabin with the Wupper river visible below",
+          "caption": "Talking flood scenarios above the Wupper — the river runs right below the rails.",
+          "fullCaption": "Talking flood scenarios above the Wupper — the river that flooded catastrophically in July 2021 runs right below the rails." },
+        { "src": "assets/img/wuppertal-resilience-5.webp", "width": 900, "height": 675, "layout": "wide",
+          "alt": "The team walking through Wuppertal's city centre during fieldwork",
+          "caption": "Fieldwork on foot — tracing flood-prone streets through Wuppertal's centre.",
+          "fullCaption": "Fieldwork on foot — tracing flood-prone streets through Wuppertal's centre with the team." }
+      ],
+
+      "problem": "Wuppertal's iconic suspended railway glides above a river that flooded catastrophically in 2021. The municipality asked: how do we keep the city — and the Schwebebahn — out of the water next time?",
+
+      "method": [
+        "Worked in a six-person interdisciplinary team across climate science, engineering and policy.",
+        "Assessed flood risk to the city and its transport infrastructure using historical records, climate projections and GIS.",
+        "Facilitated stakeholder workshops to map the social drivers of vulnerability, not just the hydraulic ones.",
+        "Translated the analysis into an implementation roadmap the municipality could act on."
+      ],
+
+      "artifacts": [
+        {
+          "name": "Consultancy report — 'Becoming a Boat: Towards a Flood-Resilient Wuppertal'",
+          "kind": "report",
+          "status": "internal",
+          "heldBy": "Municipality of Wuppertal / Wageningen University & Research",
+          "note": "Delivered to the client under the Academic Consultancy Training programme."
+        },
+        {
+          "name": "Flood cross-section — interactive",
+          "kind": "tool",
+          "status": "public",
+          "url": "case-studies.html#play-flood",
+          "note": "A schematic Wupper cross-section, below (it needs JavaScript): slide the river from a calm day to a severe flood and watch the clearance under the Schwebebahn's hanging cars shrink."
+        }
+      ],
+
+      "results": [
+        {
+          "claim": "A flood-risk management framework, delivered to the municipality",
+          "basis": "The deliverable of the consultancy: accepted and presented to municipal stakeholders. Held by the client.",
+          "brief": "The deliverable is held by the client; nothing here claims it was implemented.",
+          "verifiable": false
+        },
+        {
+          "claim": "Critical infrastructure vulnerabilities identified, with interventions proposed for them",
+          "basis": "GIS and climate-projection analysis, cross-checked in stakeholder workshops. Whether the recommendations were implemented is not something I can claim — that is the municipality's to report.",
+          "verifiable": false
+        }
+      ],
+
+      "findings": [
+        {
+          "kind": "finding",
+          "text": "Flood vulnerability in Wuppertal is social as well as hydraulic: the workshops mapped land use, housing inequality and social cohesion among its drivers.",
+          "basis": "The stakeholder workshops, one of them in the photos below."
+        }
+      ],
+
+      "caveat": "Advice delivered is not the same as advice taken. Nothing here claims an implemented outcome."
+    },
+
+    {
+      "id": "un-disaster",
+      "title": "UN Disaster Risk Reduction — hazard data",
+      "subtitle": "You cannot reduce disaster risk with messy data",
+      "period": "Jun 2023 — Oct 2023",
+      "location": "Bonn, DE",
+      "organization": "United Nations Office for Disaster Risk Reduction (UNDRR)",
+      "lenses": ["climate-risk", "water"],
+      "role": "Climate Change Adaptation Intern",
+      "tags": ["UN Frameworks", "Disaster Data", "Policy"],
+      "photo": { "src": "assets/img/undrr-bonn-2.webp", "thumb": "assets/img/undrr-bonn-2-480.webp", "width": 900, "height": 675,
+                 "alt": "Moses at his desk in the UN Campus with two monitors showing disaster data" },
+      "gallery": [
+        { "src": "assets/img/undrr-bonn.webp", "width": 900, "height": 1200, "layout": "tall",
+          "alt": "The UN Campus tower with the UN flag, Bonn",
+          "caption": "The UN Campus in Bonn — my base for five months with UNDRR.",
+          "fullCaption": "The UN Campus in Bonn, Germany — my base for five months working with the UN Office for Disaster Risk Reduction." },
+        { "src": "assets/img/undrr-bonn-2.webp", "thumb": "assets/img/undrr-bonn-2-480.webp", "width": 900, "height": 675,
+          "alt": "Moses at his desk in the UN Campus with two monitors showing disaster data",
+          "caption": "At the desk — reviewing Caribbean disaster-loss records for the Sendai Framework Monitor.",
+          "fullCaption": "At the desk in the UN Campus — reviewing Caribbean disaster-loss records for the Sendai Framework Monitor." },
+        { "src": "assets/img/undrr-bonn-3.webp", "width": 900, "height": 675,
+          "alt": "View over Bonn from the UN Campus tower",
+          "caption": "Bonn from the UN Campus tower.",
+          "fullCaption": "Bonn from the UN Campus tower — the former government quarter, now Germany's UN city." }
+      ],
+
+      "problem": "UNDRR needed clean, comparable hazard information to support the Sendai Framework — especially for small island states, where one storm can erase years of development.",
+
+      "method": [
+        "Reviewed and cross-checked Caribbean disaster-loss data against external datasets for the Sendai Framework Monitor and the Losses & Damages Tracking System.",
+        "Documented global hazard information systems for the organisation's catalogue.",
+        "Standardised disaster-reporting terminology across sources, so economic loss and damage meant the same thing in each.",
+        "Wrote a disaster and climate-risk factsheet for Trinidad and Tobago."
+      ],
+
+      "artifacts": [
+        {
+          "name": "Inventory of 54 global hazard information systems",
+          "kind": "dataset",
+          "status": "internal",
+          "heldBy": "UNDRR",
+          "note": "Contributed to the organisation's internal databases."
+        },
+        {
+          "name": "Disaster and climate-risk factsheet — Trinidad and Tobago",
+          "kind": "report",
+          "status": "internal",
+          "heldBy": "UNDRR",
+          "note": "Written during the internship."
+        }
+      ],
+
+      "results": [
+        {
+          "claim": "54 global hazard information systems identified and documented",
+          "basis": "A count of the systems catalogued during the internship, recorded in the deliverable. Countable, not estimated.",
+          "brief": "A count recorded in the deliverable, which UNDRR holds.",
+          "verifiable": false
+        }
+      ],
+
+      "findings": [
+        {
+          "kind": "finding",
+          "text": "Disaster risk is a data problem before it is an engineering one: you cannot reduce what you cannot compare, so loss and damage had to mean the same in every source.",
+          "basis": "The review and the terminology work in the method above; the records are UNDRR's."
+        }
+      ],
+
+      "caveat": "Internship deliverables sit inside the organisation. The count is real and was recorded; the inventory itself is not public."
+    },
+
+    {
+      "id": "coastal",
+      "title": "Coastal Water Pollution Dynamics",
+      "subtitle": "What drives river-borne pollution, and how Africa's coasts could look by mid-century, as storylines",
+      "period": "2023 — 2024",
+      "location": "Wageningen, NL",
+      "organization": "Wageningen University & Research",
+      "lenses": ["water", "climate-risk"],
+      "role": "MSc thesis research",
+      "tags": ["Python", "R", "QGIS", "Scenario Building"],
+      "photo": { "src": "assets/img/coastal-pollution-1.webp", "thumb": "assets/img/coastal-pollution-1-480.webp", "width": 900, "height": 675,
+                 "alt": "Moses presenting the 'Dirty Delta' storyline at Wageningen University" },
+      "gallery": [
+        { "src": "assets/img/coastal-pollution-1.webp", "thumb": "assets/img/coastal-pollution-1-480.webp", "width": 900, "height": 675, "layout": "wide",
+          "alt": "Moses presenting the Dirty Delta storyline on a screen",
+          "caption": "Presenting the pessimistic \"Dirty Delta\" storyline to my research group at Wageningen University.",
+          "fullCaption": "Presenting the pessimistic 'Dirty Delta' storyline — a future scenario for African coastal waters — to my research group at Wageningen University." },
+        { "src": "assets/img/coastal-pollution-2.webp", "width": 900, "height": 506,
+          "alt": "Wide view of the seminar room during the Dirty Delta presentation",
+          "caption": "The same session from the room — scenario maps on screen, research group around the table.",
+          "fullCaption": "The 'Dirty Delta' session from the room — scenario maps of Africa's coasts on screen, the research group around the table." },
+        { "src": "assets/img/coastal-pollution-3.webp", "width": 900, "height": 1200,
+          "alt": "Moses on the Wageningen University campus",
+          "caption": "Home base for the thesis years — the Wageningen campus.",
+          "fullCaption": "Home base for the thesis years — the Wageningen University campus." }
+      ],
+
+      "problem": "Rivers carry whatever we put in them straight to the sea. How do income, urbanisation and agriculture shape the export of multiple pollutants across the world's sub-basins — and what does that mean for Africa's coasts by mid-century?",
+
+      "method": [
+        "Analysed river export of multiple pollutants across 10,226 sub-basins worldwide, using the MARINA-Multi model developed by Wageningen's Water Systems & Global Change group.",
+        "Identified the socioeconomic drivers behind the resulting pollution patterns statistically.",
+        "Built qualitative future storylines for African coastal waters, including a deliberately pessimistic 'Dirty Delta' scenario.",
+        "Framed the storylines within climate-change scenarios."
+      ],
+
+      "artifacts": [
+        {
+          "name": "MSc thesis — socioeconomic drivers of river export of multiple pollutants, and qualitative future storylines for African coastal water pollution",
+          "kind": "thesis",
+          "status": "on-request",
+          "note": "Examined and defended at Wageningen University & Research. Available on request; not deposited in a public repository."
+        },
+        {
+          "name": "Scenario storylines for African coastal waters",
+          "kind": "narrative",
+          "status": "on-request",
+          "note": "Including the 'Dirty Delta' scenario. Part of the thesis."
+        }
+      ],
+
+      "results": [
+        {
+          "claim": "10,226 sub-basins analysed with MARINA-Multi",
+          "basis": "The sub-basin count of the MARINA-Multi model's global domain — a property of the model, not an estimate. The model is the Water Systems & Global Change group's, at Wageningen; the thesis analysed its output.",
+          "brief": "The size of the domain of MARINA-Multi, the Water Systems & Global Change group's model; the thesis is on request.",
+          "verifiable": false
+        },
+        {
+          "claim": "Identified the socioeconomic factors that dominate coastal pollution export",
+          "basis": "Statistical analysis of MARINA-Multi output against socioeconomic drivers. The finding is in the thesis; effect sizes are not restated here because they cannot be checked without it.",
+          "verifiable": false
+        },
+        {
+          "claim": "Scenario storylines written to bring model output into policy conversation",
+          "basis": "Qualitative scenario method. Written to be argued with, not to be scored.",
+          "verifiable": false
+        }
+      ],
+
+      "findings": [
+        {
+          "kind": "finding",
+          "text": "The thesis sets out which of income, urbanisation and agriculture dominate what rivers carry to the coast, and by how much; the effect sizes are not restated here, as they cannot be checked without it.",
+          "basis": "The thesis's regression of the model's output, on request."
+        },
+        {
+          "kind": "recommendation",
+          "text": "Write the storyline first and let it decide which questions the numbers must answer, never the answers. In my experience, a scenario people can picture moves a discussion further than model output alone.",
+          "basis": "Field note 02, on the homepage, on the \"Dirty Delta\" scenario."
+        }
+      ],
+
+      "caveat": "A pessimistic scenario is a device for surfacing what people would rather not plan for. It is not a forecast, and is not presented as one."
+    },
+
+    {
+      "id": "water-management",
+      "title": "Soft Path Water Management",
+      "subtitle": "What if the answer isn't more pipes?",
+      "period": "2020 — 2021",
+      "location": "Changsha, CN",
+      "organization": "Hunan University",
+      "lenses": ["water"],
+      "role": "MSc thesis research",
+      "tags": ["Water Management", "Systems Analysis", "Community Design"],
+      "photo": { "src": "assets/img/soft-path-3.webp", "thumb": "assets/img/soft-path-3-480.webp", "width": 900, "height": 675,
+                 "alt": "Moses defending his master's thesis at Hunan University" },
+      "gallery": [
+        { "src": "assets/img/soft-path-3.webp", "thumb": "assets/img/soft-path-3-480.webp", "width": 900, "height": 675, "layout": "wide",
+          "alt": "Moses presenting his master's defense at Hunan University",
+          "caption": "Defending the thesis at Hunan University, May 2021.",
+          "fullCaption": "Defending the thesis — 'Approach to soft path water management: thinking beyond cement, steel and pipes' — at Hunan University, May 2021." },
+        { "src": "assets/img/soft-path-2.webp", "width": 900, "height": 1200,
+          "alt": "Moses in graduation gown at Hunan University",
+          "caption": "Graduation day at Hunan University.",
+          "fullCaption": "Graduation day at Hunan University — the close of the master's years in China, on a full Chinese Government (MOFCOM) Scholarship." },
+        { "src": "assets/img/soft-path-4.webp", "width": 900, "height": 1200,
+          "alt": "Moses seated at a conference table with his name plate",
+          "caption": "At a conference table at Hunan University.",
+          "fullCaption": "At a conference table at Hunan University, during the master's years." },
+        { "src": "assets/img/soft-path-5.webp", "width": 900, "height": 675,
+          "alt": "Graduates in blue gowns at Hunan University",
+          "caption": "Graduation day with the international cohort at Hunan University.",
+          "fullCaption": "Graduation day with the international cohort at Hunan University." },
+        { "src": "assets/img/soft-path-6.webp", "width": 900, "height": 1200,
+          "alt": "Moses with a colleague at an industrial equipment expo in China",
+          "caption": "An industrial-equipment expo during the Hunan years — the engineering side of the story.",
+          "fullCaption": "An industrial-equipment expo during the Hunan years — the engineering side of the story." }
+      ],
+
+      "problem": "Freetown keeps building bigger pipes, and keeps running dry. The uncomfortable question: what if the answer isn't more hard infrastructure at all?",
+
+      "method": [
+        "Analysed Freetown's water-management challenges end to end, from supply through governance.",
+        "Developed soft-path alternatives: managing demand, capturing and reusing water close to where it is used, and community stewardship of the assets.",
+        "Evaluated feasibility specifically for resource-constrained settings, rather than assuming a European maintenance budget.",
+        "Packaged the result as an implementation framework other cities can reuse."
+      ],
+
+      "artifacts": [
+        {
+          "name": "MSc thesis — 'Approach to soft path water management: thinking beyond cement, steel and pipes', Freetown as case study",
+          "kind": "thesis",
+          "status": "on-request",
+          "note": "Defended at Hunan University, May 2021. Available on request; not deposited in a public repository."
+        }
+      ],
+
+      "results": [
+        {
+          "claim": "Successfully defended at Hunan University, May 2021",
+          "basis": "Degree awarded — MSc Industrial Engineering, 2021. The certificate is the evidence, on request.",
+          "brief": "Degree awarded: MSc Industrial Engineering, 2021; the certificate is on request.",
+          "verifiable": false
+        },
+        {
+          "claim": "A community-centred alternative to pipe-and-pump thinking, scoped for fast-growing cities in the Global South",
+          "basis": "The thesis's contribution, as examined. It is a proposed framework, not a deployed one — no city has implemented it, and no cost saving is claimed.",
+          "verifiable": false
+        }
+      ],
+
+      "findings": [
+        {
+          "kind": "finding",
+          "text": "Bigger pipes have not closed Freetown's water gap: the city keeps building them, and keeps running dry.",
+          "basis": "The thesis's starting point and argument, as examined; on request."
+        },
+        {
+          "kind": "recommendation",
+          "text": "Manage demand, capture and reuse water close to where it is used, and give communities stewardship of the assets, judged against a resource-constrained city's means.",
+          "basis": "The framework the thesis proposes; no city has implemented it."
+        }
+      ],
+
+      "caveat": "This is a proposal that passed examination, not an intervention that was built. The distinction matters and is kept."
+    },
+
+    {
+      "id": "groundwater",
+      "title": "Groundwater Potential Mapping",
+      "subtitle": "De-risking the drill bit in hard rock",
+      "period": "2016 — 2017",
+      "location": "Freetown, SL",
+      "organization": "University of Sierra Leone",
+      "lenses": ["water"],
+      "role": "BSc dissertation, then applied in the field",
+      "tags": ["Geophysics", "GIS", "Hydrogeology"],
+      "photo": { "src": "assets/img/groundwater-mapping-1.webp", "thumb": "assets/img/groundwater-mapping-1-480.webp", "width": 900, "height": 675,
+                 "alt": "A successful borehole striking water in rural Sierra Leone" },
+      "widget": "borehole",
+      "gallery": [
+        { "src": "assets/img/groundwater-mapping-1.webp", "thumb": "assets/img/groundwater-mapping-1-480.webp", "width": 900, "height": 675,
+          "alt": "Water gushing from a freshly drilled borehole",
+          "caption": "Striking water — a successful borehole comes to life in rural Sierra Leone.",
+          "fullCaption": "Striking water — a successful borehole comes to life in rural Sierra Leone. Moments like this are why the mapping matters." },
+        { "src": "assets/img/groundwater-mapping-2.webp", "width": 900, "height": 1200,
+          "alt": "Moses on site with the drilling crew",
+          "caption": "On site with the drilling crew — geophysics turned into clean water.",
+          "fullCaption": "On site with the drilling crew — geophysics turned into clean water." },
+        { "src": "assets/img/groundwater-mapping-3.webp", "width": 900, "height": 675,
+          "alt": "Survey crew with resistivity cable reels and instruments in a field",
+          "caption": "Electrical-resistivity survey in progress — deciding where the drill bit goes.",
+          "fullCaption": "Electrical-resistivity survey in progress — cable reels and electrodes deciding where the drill bit goes." },
+        { "src": "assets/img/groundwater-mapping-4.webp", "width": 900, "height": 675,
+          "alt": "The drilling crew in hard hats in front of the rig",
+          "caption": "The drilling crew — the people who turn a resistivity curve into a working water point.",
+          "fullCaption": "The drilling crew — the people who turn a resistivity curve into a working water point." }
+      ],
+
+      "problem": "The Freetown Complex is geologically stubborn — hard igneous rock where finding water is a gamble. Communities were paying for dry boreholes. The science needed to de-risk the drill bit.",
+
+      "method": [
+        "Applied electrical-resistivity surveying to detect groundwater in hard rock.",
+        "Combined geological and hydrogeological data into GIS groundwater-potential maps.",
+        "Used the survey method to site boreholes in later fieldwork, in 2019: the only test that counts.",
+        "Produced siting recommendations for future boreholes."
+      ],
+
+      "artifacts": [
+        {
+          "name": "BSc dissertation — 'Mapping groundwater potential in the Freetown Complex: a geophysical approach'",
+          "kind": "thesis",
+          "status": "on-request",
+          "note": "University of Sierra Leone. Available on request; not deposited in a public repository."
+        },
+        {
+          "name": "Groundwater-potential maps for the Freetown Complex",
+          "kind": "dataset",
+          "status": "on-request",
+          "note": "Produced during the dissertation."
+        },
+        {
+          "name": "Groundwater Investigation Toolkit",
+          "kind": "code",
+          "status": "public",
+          "url": "https://github.com/moseskolleh/WaterProject",
+          "note": "Python and browser code: field data in; figures, designs and .docx reports out. It dates from 2026, years after this work: a toolkit, not this project's deliverables. Its examples are partly illustrative."
+        },
+        {
+          "name": "Site the borehole — interactive resistivity profile",
+          "kind": "tool",
+          "status": "public",
+          "url": "case-studies.html#play-borehole",
+          "note": "A playable version of the reading the method depends on. Play it below (it needs JavaScript): read the resistivity curve, place the rig, drill, and set your holes beside the field records."
+        }
+      ],
+
+      "results": [
+        {
+          "claim": "70% success rate in later drilling at survey-selected sites",
+          "basis": "Boreholes that struck water, as a share of those drilled at sites selected with the survey method, in the Team & Team International fieldwork of 2019: a success rate from field records, not a controlled trial. How many holes were drilled, and what yield counted as a strike, are not recorded here.",
+          "brief": "From the field records of the boreholes sited with the survey, not a controlled trial.",
+          "verifiable": false
+        },
+        {
+          "claim": "Method carried into the borehole siting that followed, part of 164 water points delivered across Sierra Leone",
+          "basis": "The boreholes that struck water at survey-selected sites, in the Team & Team International fieldwork, are part of the 164 water points: 100 hand-dug wells rehabilitated and 50 boreholes constructed on Sierra Drilling and Water Supply Enterprise's projects (2018–2019), and 14 solar-powered boreholes on Team & Team International's (2019), summing to 164. They are not all of them: a rehabilitated well needs no siting, and no survey siting is recorded for the other boreholes. The survey informed siting; it is not the sole cause of the outcome.",
+          "verifiable": false
+        }
+      ],
+
+      "findings": [
+        {
+          "kind": "finding",
+          "text": "In the Freetown Complex's hard rock, a low-resistivity dip is a lead, not an answer: it can mean water-bearing fractures, or clay.",
+          "basis": "The reading the survey method rests on, which the game below lets you try."
+        },
+        {
+          "kind": "recommendation",
+          "text": "Collect the data before the drill bit, not after: a wrong guess is a dry hole a community has paid for.",
+          "basis": "Field note 01, on the homepage."
+        }
+      ],
+
+      "caveat": "The success rate comes from field records, not a controlled trial. Geology varies between sites, and a good surveyor is part of the result."
+    },
+
     {
       "id": "sustainable-ai",
       "title": "Sustainable AI Framework",
@@ -243,436 +678,6 @@
       ],
 
       "caveat": "Method and tooling, not a client result: nothing here is a real organisation's assessment. The tool sees only hypothetical workloads a user types in; it cannot read actual usage."
-    },
-
-    {
-      "id": "coastal",
-      "title": "Coastal Water Pollution Dynamics",
-      "subtitle": "What drives river-borne pollution, and how Africa's coasts could look by mid-century, as storylines",
-      "period": "2023 — 2024",
-      "location": "Wageningen, NL",
-      "organization": "Wageningen University & Research",
-      "lenses": ["water", "climate-risk"],
-      "role": "MSc thesis research",
-      "tags": ["Python", "R", "QGIS", "Scenario Building"],
-      "photo": { "src": "assets/img/coastal-pollution-1.webp", "thumb": "assets/img/coastal-pollution-1-480.webp", "width": 900, "height": 675,
-                 "alt": "Moses presenting the 'Dirty Delta' storyline at Wageningen University" },
-      "gallery": [
-        { "src": "assets/img/coastal-pollution-1.webp", "thumb": "assets/img/coastal-pollution-1-480.webp", "width": 900, "height": 675, "layout": "wide",
-          "alt": "Moses presenting the Dirty Delta storyline on a screen",
-          "caption": "Presenting the pessimistic \"Dirty Delta\" storyline to my research group at Wageningen University.",
-          "fullCaption": "Presenting the pessimistic 'Dirty Delta' storyline — a future scenario for African coastal waters — to my research group at Wageningen University." },
-        { "src": "assets/img/coastal-pollution-2.webp", "width": 900, "height": 506,
-          "alt": "Wide view of the seminar room during the Dirty Delta presentation",
-          "caption": "The same session from the room — scenario maps on screen, research group around the table.",
-          "fullCaption": "The 'Dirty Delta' session from the room — scenario maps of Africa's coasts on screen, the research group around the table." },
-        { "src": "assets/img/coastal-pollution-3.webp", "width": 900, "height": 1200,
-          "alt": "Moses on the Wageningen University campus",
-          "caption": "Home base for the thesis years — the Wageningen campus.",
-          "fullCaption": "Home base for the thesis years — the Wageningen University campus." }
-      ],
-
-      "problem": "Rivers carry whatever we put in them straight to the sea. How do income, urbanisation and agriculture shape the export of multiple pollutants across the world's sub-basins — and what does that mean for Africa's coasts by mid-century?",
-
-      "method": [
-        "Analysed river export of multiple pollutants across 10,226 sub-basins worldwide, using the MARINA-Multi model developed by Wageningen's Water Systems & Global Change group.",
-        "Identified the socioeconomic drivers behind the resulting pollution patterns statistically.",
-        "Built qualitative future storylines for African coastal waters, including a deliberately pessimistic 'Dirty Delta' scenario.",
-        "Framed the storylines within climate-change scenarios."
-      ],
-
-      "artifacts": [
-        {
-          "name": "MSc thesis — socioeconomic drivers of river export of multiple pollutants, and qualitative future storylines for African coastal water pollution",
-          "kind": "thesis",
-          "status": "on-request",
-          "note": "Examined and defended at Wageningen University & Research. Available on request; not deposited in a public repository."
-        },
-        {
-          "name": "Scenario storylines for African coastal waters",
-          "kind": "narrative",
-          "status": "on-request",
-          "note": "Including the 'Dirty Delta' scenario. Part of the thesis."
-        }
-      ],
-
-      "results": [
-        {
-          "claim": "10,226 sub-basins analysed with MARINA-Multi",
-          "basis": "The sub-basin count of the MARINA-Multi model's global domain — a property of the model, not an estimate. The model is the Water Systems & Global Change group's, at Wageningen; the thesis analysed its output.",
-          "brief": "The size of the domain of MARINA-Multi, the Water Systems & Global Change group's model; the thesis is on request.",
-          "verifiable": false
-        },
-        {
-          "claim": "Identified the socioeconomic factors that dominate coastal pollution export",
-          "basis": "Statistical analysis of MARINA-Multi output against socioeconomic drivers. The finding is in the thesis; effect sizes are not restated here because they cannot be checked without it.",
-          "verifiable": false
-        },
-        {
-          "claim": "Scenario storylines written to bring model output into policy conversation",
-          "basis": "Qualitative scenario method. Written to be argued with, not to be scored.",
-          "verifiable": false
-        }
-      ],
-
-      "findings": [
-        {
-          "kind": "finding",
-          "text": "The thesis sets out which of income, urbanisation and agriculture dominate what rivers carry to the coast, and by how much; the effect sizes are not restated here, as they cannot be checked without it.",
-          "basis": "The thesis's regression of the model's output, on request."
-        },
-        {
-          "kind": "recommendation",
-          "text": "Write the storyline first and let it decide which questions the numbers must answer, never the answers. In my experience, a scenario people can picture moves a discussion further than model output alone.",
-          "basis": "Field note 02, on the homepage, on the \"Dirty Delta\" scenario."
-        }
-      ],
-
-      "caveat": "A pessimistic scenario is a device for surfacing what people would rather not plan for. It is not a forecast, and is not presented as one."
-    },
-
-    {
-      "id": "wuppertal",
-      "title": "Flood-Resilient Wuppertal",
-      "subtitle": "Keeping a city — and its suspended railway — out of the water next time",
-      "period": "2023",
-      "location": "Wuppertal, DE",
-      "organization": "Wageningen University & Research — Academic Consultancy Training",
-      "partner": "Municipality of Wuppertal",
-      "lenses": ["climate-risk", "water"],
-      "role": "Interdisciplinary team of six",
-      "tags": ["Climate Projections", "GIS", "Risk Assessment", "Policy"],
-      "photo": { "src": "assets/img/wuppertal-resilience-1.webp", "thumb": "assets/img/wuppertal-resilience-1-480.webp", "width": 900, "height": 675,
-                 "alt": "The consultancy team riding the Wuppertal Schwebebahn" },
-      "widget": "flood",
-      "gallery": [
-        { "src": "assets/img/wuppertal-resilience-1.webp", "thumb": "assets/img/wuppertal-resilience-1-480.webp", "width": 900, "height": 675,
-          "alt": "The consultancy team inside a Schwebebahn cabin",
-          "caption": "Riding the Schwebebahn with the team — the very railway our project set out to protect.",
-          "fullCaption": "Riding the famous Schwebebahn with my interdisciplinary consultancy team during fieldwork in Wuppertal — the very railway our project set out to protect." },
-        { "src": "assets/img/wuppertal-resilience-2.webp", "width": 900, "height": 1200,
-          "alt": "Workshop sheet with sticky notes mapping flood vulnerability drivers",
-          "caption": "Mapping the drivers of flood vulnerability during a stakeholder analysis workshop.",
-          "fullCaption": "Mapping the drivers of flood vulnerability — land use, housing inequality, social cohesion — during a stakeholder analysis workshop." },
-        { "src": "assets/img/wuppertal-resilience-3.webp", "width": 900, "height": 1200, "layout": "tall",
-          "alt": "A Schwebebahn train suspended above the Wupper river",
-          "caption": "The Schwebebahn above the Wupper — the century-old railway our project set out to keep dry.",
-          "fullCaption": "The Schwebebahn gliding above the Wupper — the century-old suspension railway our project set out to keep dry." },
-        { "src": "assets/img/wuppertal-resilience-4.webp", "width": 900, "height": 675,
-          "alt": "Moses in a Schwebebahn cabin with the Wupper river visible below",
-          "caption": "Talking flood scenarios above the Wupper — the river runs right below the rails.",
-          "fullCaption": "Talking flood scenarios above the Wupper — the river that flooded catastrophically in July 2021 runs right below the rails." },
-        { "src": "assets/img/wuppertal-resilience-5.webp", "width": 900, "height": 675, "layout": "wide",
-          "alt": "The team walking through Wuppertal's city centre during fieldwork",
-          "caption": "Fieldwork on foot — tracing flood-prone streets through Wuppertal's centre.",
-          "fullCaption": "Fieldwork on foot — tracing flood-prone streets through Wuppertal's centre with the team." }
-      ],
-
-      "problem": "Wuppertal's iconic suspended railway glides above a river that flooded catastrophically in 2021. The municipality asked: how do we keep the city — and the Schwebebahn — out of the water next time?",
-
-      "method": [
-        "Worked in a six-person interdisciplinary team across climate science, engineering and policy.",
-        "Assessed flood risk to the city and its transport infrastructure using historical records, climate projections and GIS.",
-        "Facilitated stakeholder workshops to map the social drivers of vulnerability, not just the hydraulic ones.",
-        "Translated the analysis into an implementation roadmap the municipality could act on."
-      ],
-
-      "artifacts": [
-        {
-          "name": "Consultancy report — 'Becoming a Boat: Towards a Flood-Resilient Wuppertal'",
-          "kind": "report",
-          "status": "internal",
-          "heldBy": "Municipality of Wuppertal / Wageningen University & Research",
-          "note": "Delivered to the client under the Academic Consultancy Training programme."
-        },
-        {
-          "name": "Flood cross-section — interactive",
-          "kind": "tool",
-          "status": "public",
-          "url": "case-studies.html#play-flood",
-          "note": "A schematic Wupper cross-section, below (it needs JavaScript): slide the river from a calm day to a severe flood and watch the clearance under the Schwebebahn's hanging cars shrink."
-        }
-      ],
-
-      "results": [
-        {
-          "claim": "A flood-risk management framework, delivered to the municipality",
-          "basis": "The deliverable of the consultancy: accepted and presented to municipal stakeholders. Held by the client.",
-          "brief": "The deliverable is held by the client; nothing here claims it was implemented.",
-          "verifiable": false
-        },
-        {
-          "claim": "Critical infrastructure vulnerabilities identified, with interventions proposed for them",
-          "basis": "GIS and climate-projection analysis, cross-checked in stakeholder workshops. Whether the recommendations were implemented is not something I can claim — that is the municipality's to report.",
-          "verifiable": false
-        }
-      ],
-
-      "findings": [
-        {
-          "kind": "finding",
-          "text": "Flood vulnerability in Wuppertal is social as well as hydraulic: the workshops mapped land use, housing inequality and social cohesion among its drivers.",
-          "basis": "The stakeholder workshops, one of them in the photos below."
-        }
-      ],
-
-      "caveat": "Advice delivered is not the same as advice taken. Nothing here claims an implemented outcome."
-    },
-
-    {
-      "id": "un-disaster",
-      "title": "UN Disaster Risk Reduction — hazard data",
-      "subtitle": "You cannot reduce disaster risk with messy data",
-      "period": "Jun 2023 — Oct 2023",
-      "location": "Bonn, DE",
-      "organization": "United Nations Office for Disaster Risk Reduction (UNDRR)",
-      "lenses": ["climate-risk", "water"],
-      "role": "Climate Change Adaptation Intern",
-      "tags": ["UN Frameworks", "Disaster Data", "Policy"],
-      "photo": { "src": "assets/img/undrr-bonn-2.webp", "thumb": "assets/img/undrr-bonn-2-480.webp", "width": 900, "height": 675,
-                 "alt": "Moses at his desk in the UN Campus with two monitors showing disaster data" },
-      "gallery": [
-        { "src": "assets/img/undrr-bonn.webp", "width": 900, "height": 1200, "layout": "tall",
-          "alt": "The UN Campus tower with the UN flag, Bonn",
-          "caption": "The UN Campus in Bonn — my base for five months with UNDRR.",
-          "fullCaption": "The UN Campus in Bonn, Germany — my base for five months working with the UN Office for Disaster Risk Reduction." },
-        { "src": "assets/img/undrr-bonn-2.webp", "thumb": "assets/img/undrr-bonn-2-480.webp", "width": 900, "height": 675,
-          "alt": "Moses at his desk in the UN Campus with two monitors showing disaster data",
-          "caption": "At the desk — reviewing Caribbean disaster-loss records for the Sendai Framework Monitor.",
-          "fullCaption": "At the desk in the UN Campus — reviewing Caribbean disaster-loss records for the Sendai Framework Monitor." },
-        { "src": "assets/img/undrr-bonn-3.webp", "width": 900, "height": 675,
-          "alt": "View over Bonn from the UN Campus tower",
-          "caption": "Bonn from the UN Campus tower.",
-          "fullCaption": "Bonn from the UN Campus tower — the former government quarter, now Germany's UN city." }
-      ],
-
-      "problem": "UNDRR needed clean, comparable hazard information to support the Sendai Framework — especially for small island states, where one storm can erase years of development.",
-
-      "method": [
-        "Reviewed and cross-checked Caribbean disaster-loss data against external datasets for the Sendai Framework Monitor and the Losses & Damages Tracking System.",
-        "Documented global hazard information systems for the organisation's catalogue.",
-        "Standardised disaster-reporting terminology across sources, so economic loss and damage meant the same thing in each.",
-        "Wrote a disaster and climate-risk factsheet for Trinidad and Tobago."
-      ],
-
-      "artifacts": [
-        {
-          "name": "Inventory of 54 global hazard information systems",
-          "kind": "dataset",
-          "status": "internal",
-          "heldBy": "UNDRR",
-          "note": "Contributed to the organisation's internal databases."
-        },
-        {
-          "name": "Disaster and climate-risk factsheet — Trinidad and Tobago",
-          "kind": "report",
-          "status": "internal",
-          "heldBy": "UNDRR",
-          "note": "Written during the internship."
-        }
-      ],
-
-      "results": [
-        {
-          "claim": "54 global hazard information systems identified and documented",
-          "basis": "A count of the systems catalogued during the internship, recorded in the deliverable. Countable, not estimated.",
-          "brief": "A count recorded in the deliverable, which UNDRR holds.",
-          "verifiable": false
-        }
-      ],
-
-      "findings": [
-        {
-          "kind": "finding",
-          "text": "Disaster risk is a data problem before it is an engineering one: you cannot reduce what you cannot compare, so loss and damage had to mean the same in every source.",
-          "basis": "The review and the terminology work in the method above; the records are UNDRR's."
-        }
-      ],
-
-      "caveat": "Internship deliverables sit inside the organisation. The count is real and was recorded; the inventory itself is not public."
-    },
-
-    {
-      "id": "water-management",
-      "title": "Soft Path Water Management",
-      "subtitle": "What if the answer isn't more pipes?",
-      "period": "2020 — 2021",
-      "location": "Changsha, CN",
-      "organization": "Hunan University",
-      "lenses": ["water"],
-      "role": "MSc thesis research",
-      "tags": ["Water Management", "Systems Analysis", "Community Design"],
-      "photo": { "src": "assets/img/soft-path-3.webp", "thumb": "assets/img/soft-path-3-480.webp", "width": 900, "height": 675,
-                 "alt": "Moses defending his master's thesis at Hunan University" },
-      "gallery": [
-        { "src": "assets/img/soft-path-3.webp", "thumb": "assets/img/soft-path-3-480.webp", "width": 900, "height": 675, "layout": "wide",
-          "alt": "Moses presenting his master's defense at Hunan University",
-          "caption": "Defending the thesis at Hunan University, May 2021.",
-          "fullCaption": "Defending the thesis — 'Approach to soft path water management: thinking beyond cement, steel and pipes' — at Hunan University, May 2021." },
-        { "src": "assets/img/soft-path-2.webp", "width": 900, "height": 1200,
-          "alt": "Moses in graduation gown at Hunan University",
-          "caption": "Graduation day at Hunan University.",
-          "fullCaption": "Graduation day at Hunan University — the close of the master's years in China, on a full Chinese Government (MOFCOM) Scholarship." },
-        { "src": "assets/img/soft-path-4.webp", "width": 900, "height": 1200,
-          "alt": "Moses seated at a conference table with his name plate",
-          "caption": "At a conference table at Hunan University.",
-          "fullCaption": "At a conference table at Hunan University, during the master's years." },
-        { "src": "assets/img/soft-path-5.webp", "width": 900, "height": 675,
-          "alt": "Graduates in blue gowns at Hunan University",
-          "caption": "Graduation day with the international cohort at Hunan University.",
-          "fullCaption": "Graduation day with the international cohort at Hunan University." },
-        { "src": "assets/img/soft-path-6.webp", "width": 900, "height": 1200,
-          "alt": "Moses with a colleague at an industrial equipment expo in China",
-          "caption": "An industrial-equipment expo during the Hunan years — the engineering side of the story.",
-          "fullCaption": "An industrial-equipment expo during the Hunan years — the engineering side of the story." }
-      ],
-
-      "problem": "Freetown keeps building bigger pipes, and keeps running dry. The uncomfortable question: what if the answer isn't more hard infrastructure at all?",
-
-      "method": [
-        "Analysed Freetown's water-management challenges end to end, from supply through governance.",
-        "Developed soft-path alternatives: managing demand, capturing and reusing water close to where it is used, and community stewardship of the assets.",
-        "Evaluated feasibility specifically for resource-constrained settings, rather than assuming a European maintenance budget.",
-        "Packaged the result as an implementation framework other cities can reuse."
-      ],
-
-      "artifacts": [
-        {
-          "name": "MSc thesis — 'Approach to soft path water management: thinking beyond cement, steel and pipes', Freetown as case study",
-          "kind": "thesis",
-          "status": "on-request",
-          "note": "Defended at Hunan University, May 2021. Available on request; not deposited in a public repository."
-        }
-      ],
-
-      "results": [
-        {
-          "claim": "Successfully defended at Hunan University, May 2021",
-          "basis": "Degree awarded — MSc Industrial Engineering, 2021. The certificate is the evidence, on request.",
-          "brief": "Degree awarded: MSc Industrial Engineering, 2021; the certificate is on request.",
-          "verifiable": false
-        },
-        {
-          "claim": "A community-centred alternative to pipe-and-pump thinking, scoped for fast-growing cities in the Global South",
-          "basis": "The thesis's contribution, as examined. It is a proposed framework, not a deployed one — no city has implemented it, and no cost saving is claimed.",
-          "verifiable": false
-        }
-      ],
-
-      "findings": [
-        {
-          "kind": "finding",
-          "text": "Bigger pipes have not closed Freetown's water gap: the city keeps building them, and keeps running dry.",
-          "basis": "The thesis's starting point and argument, as examined; on request."
-        },
-        {
-          "kind": "recommendation",
-          "text": "Manage demand, capture and reuse water close to where it is used, and give communities stewardship of the assets, judged against a resource-constrained city's means.",
-          "basis": "The framework the thesis proposes; no city has implemented it."
-        }
-      ],
-
-      "caveat": "This is a proposal that passed examination, not an intervention that was built. The distinction matters and is kept."
-    },
-
-    {
-      "id": "groundwater",
-      "title": "Groundwater Potential Mapping",
-      "subtitle": "De-risking the drill bit in hard rock",
-      "period": "2016 — 2017",
-      "location": "Freetown, SL",
-      "organization": "University of Sierra Leone",
-      "lenses": ["water"],
-      "role": "BSc dissertation, then applied in the field",
-      "tags": ["Geophysics", "GIS", "Hydrogeology"],
-      "photo": { "src": "assets/img/groundwater-mapping-1.webp", "thumb": "assets/img/groundwater-mapping-1-480.webp", "width": 900, "height": 675,
-                 "alt": "A successful borehole striking water in rural Sierra Leone" },
-      "widget": "borehole",
-      "gallery": [
-        { "src": "assets/img/groundwater-mapping-1.webp", "thumb": "assets/img/groundwater-mapping-1-480.webp", "width": 900, "height": 675,
-          "alt": "Water gushing from a freshly drilled borehole",
-          "caption": "Striking water — a successful borehole comes to life in rural Sierra Leone.",
-          "fullCaption": "Striking water — a successful borehole comes to life in rural Sierra Leone. Moments like this are why the mapping matters." },
-        { "src": "assets/img/groundwater-mapping-2.webp", "width": 900, "height": 1200,
-          "alt": "Moses on site with the drilling crew",
-          "caption": "On site with the drilling crew — geophysics turned into clean water.",
-          "fullCaption": "On site with the drilling crew — geophysics turned into clean water." },
-        { "src": "assets/img/groundwater-mapping-3.webp", "width": 900, "height": 675,
-          "alt": "Survey crew with resistivity cable reels and instruments in a field",
-          "caption": "Electrical-resistivity survey in progress — deciding where the drill bit goes.",
-          "fullCaption": "Electrical-resistivity survey in progress — cable reels and electrodes deciding where the drill bit goes." },
-        { "src": "assets/img/groundwater-mapping-4.webp", "width": 900, "height": 675,
-          "alt": "The drilling crew in hard hats in front of the rig",
-          "caption": "The drilling crew — the people who turn a resistivity curve into a working water point.",
-          "fullCaption": "The drilling crew — the people who turn a resistivity curve into a working water point." }
-      ],
-
-      "problem": "The Freetown Complex is geologically stubborn — hard igneous rock where finding water is a gamble. Communities were paying for dry boreholes. The science needed to de-risk the drill bit.",
-
-      "method": [
-        "Applied electrical-resistivity surveying to detect groundwater in hard rock.",
-        "Combined geological and hydrogeological data into GIS groundwater-potential maps.",
-        "Used the survey method to site boreholes in later fieldwork, in 2019: the only test that counts.",
-        "Produced siting recommendations for future boreholes."
-      ],
-
-      "artifacts": [
-        {
-          "name": "BSc dissertation — 'Mapping groundwater potential in the Freetown Complex: a geophysical approach'",
-          "kind": "thesis",
-          "status": "on-request",
-          "note": "University of Sierra Leone. Available on request; not deposited in a public repository."
-        },
-        {
-          "name": "Groundwater-potential maps for the Freetown Complex",
-          "kind": "dataset",
-          "status": "on-request",
-          "note": "Produced during the dissertation."
-        },
-        {
-          "name": "Groundwater Investigation Toolkit",
-          "kind": "code",
-          "status": "public",
-          "url": "https://github.com/moseskolleh/WaterProject",
-          "note": "Python and browser code: field data in; figures, designs and .docx reports out. It dates from 2026, years after this work: a toolkit, not this project's deliverables. Its examples are partly illustrative."
-        },
-        {
-          "name": "Site the borehole — interactive resistivity profile",
-          "kind": "tool",
-          "status": "public",
-          "url": "case-studies.html#play-borehole",
-          "note": "A playable version of the reading the method depends on. Play it below (it needs JavaScript): read the resistivity curve, place the rig, drill, and set your holes beside the field records."
-        }
-      ],
-
-      "results": [
-        {
-          "claim": "70% success rate in later drilling at survey-selected sites",
-          "basis": "Boreholes that struck water, as a share of those drilled at sites selected with the survey method, in the Team & Team International fieldwork of 2019: a success rate from field records, not a controlled trial. How many holes were drilled, and what yield counted as a strike, are not recorded here.",
-          "brief": "From the field records of the boreholes sited with the survey, not a controlled trial.",
-          "verifiable": false
-        },
-        {
-          "claim": "Method carried into the borehole siting that followed, part of 164 water points delivered across Sierra Leone",
-          "basis": "The boreholes that struck water at survey-selected sites, in the Team & Team International fieldwork, are part of the 164 water points: 100 hand-dug wells rehabilitated and 50 boreholes constructed on Sierra Drilling and Water Supply Enterprise's projects (2018–2019), and 14 solar-powered boreholes on Team & Team International's (2019), summing to 164. They are not all of them: a rehabilitated well needs no siting, and no survey siting is recorded for the other boreholes. The survey informed siting; it is not the sole cause of the outcome.",
-          "verifiable": false
-        }
-      ],
-
-      "findings": [
-        {
-          "kind": "finding",
-          "text": "In the Freetown Complex's hard rock, a low-resistivity dip is a lead, not an answer: it can mean water-bearing fractures, or clay.",
-          "basis": "The reading the survey method rests on, which the game below lets you try."
-        },
-        {
-          "kind": "recommendation",
-          "text": "Collect the data before the drill bit, not after: a wrong guess is a dry hole a community has paid for.",
-          "basis": "Field note 01, on the homepage."
-        }
-      ],
-
-      "caveat": "The success rate comes from field records, not a controlled trial. Geology varies between sites, and a good surveyor is part of the result."
     }
   ]
 }

@@ -69,8 +69,8 @@ const onPage = (page) => { here = path.posix.dirname(page) === '.' ? '' : path.p
 
 const NAV = [
     ['Home', 'index.html'],
-    ['Case studies', 'case-studies.html'],
     ['Research', 'research.html'],
+    ['Case studies', 'case-studies.html'],
     ['CV', profile.links.cv],
     ['Contact', 'index.html#contact']
 ];
@@ -92,7 +92,7 @@ PAGES.forEach((page) => {
     const links = Array.from(nav.querySelectorAll('a')).filter(a => !a.classList.contains('ca-nav-logo'));
     const got = links.map(a => [text(a), where(a.getAttribute('href'))]);
     assert(JSON.stringify(got) === JSON.stringify(NAV),
-        `${page}: the nav is Home, Case studies, Research, CV and Contact, in that order, each where it says (${got.map(g => g.join(' → ')).join(', ')})`);
+        `${page}: the nav is Home, Research, Case studies, CV and Contact, in that order, each where it says (${got.map(g => g.join(' → ')).join(', ')})`);
     const main = doc.querySelector('main');
     assert(!!main && (nav.compareDocumentPosition(main) & 4) !== 0, `${page}: the nav comes before <main>, at the top of the page`);
 

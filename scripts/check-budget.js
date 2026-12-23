@@ -477,13 +477,13 @@ const MODULE_TABLE = [
     { module: '`modules/interactives.js` (+ `ai-carbon-data.js`)', files: ['modules/interactives.js', 'ai-carbon-data.js'],
         when: 'section 05 or the footer receipt comes within a screen of the viewport, or a deep link lands there' },
     { module: '`modules/dossier.js` (+ `dossier.css`)', files: ['modules/dossier.js', 'modules/dossier.css'],
-        when: 'on `case-studies.html`, a game\'s host comes within a screen of view (the page\'s own loader, not `script.js`)' },
+        when: 'on `case-studies.html`, a game\'s host comes within 300px of view (the page\'s own loader, not `script.js`)' },
     { module: '`modules/terminal.js`', files: ['modules/terminal.js'],
         when: 'the backtick key or the footer button' },
     { module: '`modules/anatomy.css` + `anatomy.js`, on `carbon-ai.html`', files: ['modules/anatomy.css', 'modules/anatomy.js'],
         when: 'Anatomy of a Prompt comes within 400px of the screen (`carbon-ai.js` fetches them)' },
     { module: '`assets/journey-map.svg`', files: ['assets/journey-map.svg'],
-        when: 'the first sign a reader is heading down the page: a scroll, a key, a touch, or a deep link' },
+        when: 'About, which the journey is a part of, comes within 300px of view, or a deep link lands there' },
     { module: '`assets/timezones.json`', files: ['assets/timezones.json'],
         when: 'the journey map arrives, for its "you?" mark (the zone is looked up in the page, never sent)' }
 ];

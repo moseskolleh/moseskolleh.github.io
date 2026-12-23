@@ -19,7 +19,9 @@
 //     the visit counter is allowed, and that one carrying anything but
 //     the documented fields, going out twice for one page view, or going
 //     out at all under Do Not Track or GPC or with JavaScript off
-//   - an on-demand module that does not arrive when its feature is used
+//   - an on-demand module that does not arrive when its feature is used;
+//     the project photos or the journey map fetched before a reader of the
+//     homepage is near them, or not drawn once one is
 //   - an accessibility violation axe-core can find, on any page, at desktop
 //     and phone width, in either theme (see the end of this file)
 //   - a first view heavier than scripts/check-budget.js claims, or one
@@ -1082,7 +1084,7 @@ async function exerciseLongestStrip(browser, origin) {
 // ------------------------------------------------------------------
 // They used to open inside the homepage's dossiers. Now each is under the
 // result it is about, and the page fetches them (modules/dossier.css, then
-// .js) only when a host comes within a screen of view: nothing of them is
+// .js) only when a host comes within 300px of view: nothing of them is
 // in the first view. Played here once each, as a reader would, and their
 // labels measured on a phone, where a 12px label in an 800-unit drawing
 // used to come out at about 5px.
@@ -1444,11 +1446,11 @@ const LABEL_MIN_PX = 11;
 
 async function exerciseJourneyAndChart(browser, origin) {
     console.log('  index.html — the journey map on a phone, its names, You Draw It\'s labels');
-    // Firefox scrolls a wheel smoothly whatever the reader's motion setting,
-    // so the page waits for the wheel's scroll to come to rest as well: a
-    // stop met while it still ran was met short, and the wheel then carried
-    // the page past it (320x700, stop 0, once pages got lighter).
-    const mapReady = (page) => page.mouse.wheel(0, 300)
+    // The map is fetched as the reader nears About, which the journey is a
+    // part of. The page waits for the scroll to come to rest as well: a stop
+    // met while it still ran was met short, and the scroll then carried the
+    // page past it (320x700, stop 0, once pages got lighter).
+    const mapReady = (page) => page.evaluate(() => document.getElementById('journey').scrollIntoView({ behavior: 'instant' }))
         .then(() => page.waitForFunction(() => document.querySelector('#journeyMapFrame svg'), null, { timeout: 5000 }))
         .then(() => page.waitForFunction(() => new Promise((res) => {
             const y = scrollY;
@@ -1481,7 +1483,7 @@ async function exerciseJourneyAndChart(browser, origin) {
                 const hit = document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2);
                 const card = document.querySelector(`.journey-stop[data-stop="${i}"]`);
                 const covered = [];
-                card.querySelectorAll('.journey-coords, h3, .journey-years, p').forEach((el) => {
+                card.querySelectorAll('.journey-coords, h4, .journey-years, p').forEach((el) => {
                     const b = el.getBoundingClientRect();
                     [[b.left + 4, b.top + 4], [b.right - 4, b.top + 4], [b.left + b.width / 2, b.top + b.height / 2], [b.left + 4, b.bottom - 4], [b.right - 4, b.bottom - 4]]
                         .filter(([, y]) => y > 0 && y < innerHeight)
@@ -1538,10 +1540,10 @@ async function exerciseJourneyAndChart(browser, origin) {
                 if (!reading) continue;
                 checked++;
                 if (m.top < document.getElementById('navbar').getBoundingClientRect().bottom - 1 || m.bottom > innerHeight) out.push(`${Math.round(y)}px (band at ${Math.round(m.top)}-${Math.round(m.bottom)})`);
-                const name = (s) => s.querySelector('h3').getBoundingClientRect();
+                const name = (s) => s.querySelector('h4').getBoundingClientRect();
                 const shown = document.querySelector('.journey-stop.map-active');
                 const other = stops.find(s => s !== shown && name(s).top >= m.bottom && name(s).bottom <= innerHeight);
-                if (shown && name(shown).top < m.bottom - 1 && other) hidden.push(`${Math.round(y)}px (${shown.querySelector('h3').textContent} under the band, ${other.querySelector('h3').textContent} in sight)`);
+                if (shown && name(shown).top < m.bottom - 1 && other) hidden.push(`${Math.round(y)}px (${shown.querySelector('h4').textContent} under the band, ${other.querySelector('h4').textContent} in sight)`);
             }
             return { out, hidden, checked, still: map.classList.contains('map-still') };
         });
@@ -2062,7 +2064,7 @@ function drawStats(perDay, weeks) {
     const { lenses, projects } = require('./lib/content.js').loadAll();
     const known = fetchStats.knownNames();
     const today = '2026-10-05';                        // a Monday
-    const sections = ['journey', 'about', 'experience', 'projects', 'skills', 'contact'].concat(projects.caseStudies.map(c => c.id));
+    const sections = ['projects', 'about', 'experience', 'skills', 'ecoprompt', 'contact'].concat(projects.caseStudies.map(c => c.id));
     const rows = [];
     const n = f => Math.max(1, Math.round(perDay * f));
     const others = ['case-studies', 'research', 'carbon-ai', 'field-report', 'stats', '404'];
@@ -2449,23 +2451,42 @@ async function exerciseHomepage(page, r, origin) {
     });
     if (!Object.values(before).some(Boolean)) ok('no on-demand module loaded on arrival');
 
-    // A scroll fetches the journey map.
-    await page.mouse.wheel(0, 300);
-    await page.waitForTimeout(800);
-    const mapSvg = await page.$('#journeyMapFrame svg');
-    if (mapSvg) ok(`journey map arrived on first scroll${r.measured ? ` (+${fmt(r.bytesSince())})` : ''}`); else bad('journey map did not load after scrolling');
+    // Nor what waits further down. The project cards come straight after
+    // the hero, and a browser's own lazy loading starts over a screen ahead:
+    // it fetched all six photos (123 KB) with the first view. style.css
+    // holds them until the reader is near their list.
+    const fetchedSoFar = () => page.evaluate(() => {
+        const names = performance.getEntriesByType('resource').map(e => new URL(e.name).pathname);
+        const mine = [...document.querySelectorAll('#projects .project-photo img')].flatMap(img => [img.src].concat(img.srcset.split(',').map(s => new URL(s.trim().split(' ')[0], document.baseURI).href))).map(u => new URL(u).pathname);
+        return { photos: names.filter(n => mine.includes(n)), map: names.filter(n => /journey-map\.svg$/.test(n)).length };
+    });
+    const early = await fetchedSoFar();
+    if (!early.photos.length && !early.map) ok('neither the project photos nor the journey map came with the first view');
+    else bad(`fetched before they were near: ${early.photos.concat(early.map ? ['the journey map'] : []).join(', ')}`);
 
     // The projects are six cards now, and the games live on the case
     // studies: reading past them fetches no game, and each card leads out.
     await page.evaluate(() => document.getElementById('projects').scrollIntoView());
     await page.waitForTimeout(600);
+    const drawn = await page.waitForFunction(() => {
+        const imgs = [...document.querySelectorAll('#projects .project-photo img')];
+        return imgs.length === 6 && imgs.every(img => img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 40);
+    }, null, { timeout: 5000 }).then(() => true, () => false);
+    if (drawn) ok(`the six project photos came as the reader reached the cards${r.measured ? ` (+${fmt(r.bytesSince())})` : ''}`);
+    else bad('the project photos did not all come and draw when the cards were reached');
     const cards = await page.evaluate(() => ({
         n: document.querySelectorAll('#projects .project-card').length,
-        out: Array.from(document.querySelectorAll('#projects .project-link')).every(a => /^case-studies\.html#[a-z-]+$/.test(a.getAttribute('href'))),
+        out: Array.from(document.querySelectorAll('#projects .project-card .project-link')).filter(a => /^case-studies\.html#[a-z-]+$/.test(a.getAttribute('href'))).length,
+        phd: Array.from(document.querySelectorAll('#projects .now-card a')).map(a => a.getAttribute('href')).join(),
         games: performance.getEntriesByType('resource').filter(e => /modules\/dossier\./.test(e.name)).length + (window.mks.loaded.dossier ? 1 : 0)
     }));
-    if (cards.n === 6 && cards.out) ok('six project cards, each linking to its case study'); else bad(`project cards: ${cards.n}, each linking out: ${cards.out}`);
+    if (cards.n === 6 && cards.out === 6 && cards.phd === 'research.html#phd') ok('six project cards, each linking to its case study, after the doctorate, which links to the research page'); else bad(`project cards: ${cards.n}, linking to a case study: ${cards.out}; the doctorate links to ${cards.phd || 'nothing'}`);
     if (!cards.games) ok('reading past the projects fetches no game: they live on the case studies'); else bad('the homepage fetched the case studies\' games');
+
+    // Nearing About, which the journey is a part of, fetches its map.
+    await page.evaluate(() => document.getElementById('about').scrollIntoView());
+    const mapSvg = await page.waitForSelector('#journeyMapFrame svg', { state: 'attached', timeout: 5000 }).catch(() => null);
+    if (mapSvg) ok('journey map arrived as the reader reached About'); else bad('journey map did not load as the reader reached About');
 
     // Section 05 coming into range fetches the interactives.
     await page.evaluate(() => document.getElementById('ecoprompt').scrollIntoView());
@@ -2486,6 +2507,22 @@ async function exerciseHomepage(page, r, origin) {
 
     if (r.errors.length) r.errors.forEach(e => bad(e)); else ok('still no errors after using every feature');
     if (r.measured) ok(`using every feature above fetched ${fmt(r.bytesSince())} more — modules, the map, and every image scrolled past`);
+}
+
+// A line being read: `sel` brought a third of the way down the screen, and
+// where it is afterwards. A named line, not whatever lies under a point:
+// between two rows of cards that is their section's outer box, whose top
+// stays where it was when something inside it grows.
+async function readAt(page, sel) {
+    await page.evaluate((q) => scrollTo({ top: document.querySelector(q).getBoundingClientRect().top + scrollY - innerHeight / 3, behavior: 'instant' }), sel);
+    await page.waitForTimeout(200);
+}
+
+function lineAt(page, sel) {
+    return page.evaluate((q) => {
+        const line = document.querySelector(q);
+        return { top: Math.round(line.getBoundingClientRect().top), what: (line.textContent || line.id).replace(/\s+/g, ' ').trim().slice(0, 40) };
+    }, sel);
 }
 
 // ------------------------------------------------------------------
@@ -2643,19 +2680,9 @@ async function checkWithoutJs(browser, origin) {
         // A reader in the project cards by then: what they are reading. (The
         // six dossiers there used to fold shut under them when the mark went
         // back; the cards have nothing to fold.)
-        const reading = () => page.evaluate(() => {
-            const line = window.__line || (window.__line = document.elementFromPoint(innerWidth / 2, innerHeight / 3));
-            return {
-                top: Math.round(line.getBoundingClientRect().top),
-                what: line.textContent.replace(/\s+/g, ' ').trim().slice(0, 40)
-            };
-        });
-        await page.evaluate(() => {
-            const d = document.querySelectorAll('#projects .project-card')[4];
-            scrollTo({ top: d.getBoundingClientRect().top + scrollY + 150, behavior: 'instant' });
-        });
-        await page.waitForTimeout(200);
-        const seen = await reading();
+        const CARD = '[data-project="groundwater"] .project-result';
+        await readAt(page, CARD);
+        const seen = await lineAt(page, CARD);
 
         const tookOver = await page.waitForFunction(() => (window.mks || {}).ready === true, null, { timeout: 10000 }).then(() => true, () => false);
         await page.waitForTimeout(1200);   // the modules arrive and fill in
@@ -2671,20 +2698,22 @@ async function checkWithoutJs(browser, origin) {
         } else {
             bad(`index.html, script.js late — takeover: ready ${tookOver}, marked ${after.marked}, preloader ${after.preloader}, ${after.dim} reveals dimmed, counters ${after.counters.join(' ')}`);
         }
-        const now = await reading();
+        const now = await lineAt(page, CARD);
         if (Math.abs(now.top - seen.top) <= 4) ok(`index.html, script.js late — the line being read stays put ("${seen.what}" at ${seen.top}px, then ${now.top}px)`);
         else bad(`index.html, script.js late — the line being read ("${seen.what}") moved from ${seen.top}px to ${now.top}px`);
         await context.close();
     }
 
     // (c2) The same, with no scroll anchoring, as in Safari, and the reader
-    // further down: in the project cards, and in Skills, below all of
-    // section 05, whose widgets come back with the mark and grow it. Chromium's
+    // further down: in the project cards, and at the contact form, below all
+    // of section 05, whose widgets come back with the mark and grow it (Skills
+    // was below it until December 2026, and is read here too). Chromium's
     // anchoring had been doing the holding; without it the line slid
     // 760-2,800px in the 2.5 s after the takeover.
     await Promise.all([
-        ['the project cards', '[data-project="water-management"]'],
-        ['Skills', '#skills']
+        ['the project cards', '[data-project="water-management"] .project-result'],
+        ['Skills', '#skills .toolkit-proof'],
+        ['the contact form', '#contact textarea']
     ].map(async ([where, sel]) => {
         const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
         await context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
@@ -2700,16 +2729,11 @@ async function checkWithoutJs(browser, origin) {
         await page.goto(`${origin}/index.html`, { waitUntil: 'commit' });
         await page.waitForFunction(() => document.querySelector('footer') && !document.documentElement.classList.contains('js'), null, { timeout: 5500 }).catch(() => null);
         await page.waitForTimeout(900);
-        await page.evaluate((q) => scrollTo({ top: document.querySelector(q).getBoundingClientRect().top + scrollY + 150, behavior: 'instant' }), sel);
-        await page.waitForTimeout(200);
-        const line = () => page.evaluate(() => {
-            const l = window.__line || (window.__line = document.elementFromPoint(innerWidth / 2, innerHeight / 3));
-            return { top: Math.round(l.getBoundingClientRect().top), what: l.textContent.replace(/\s+/g, ' ').trim().slice(0, 40) };
-        });
-        const seen = await line();
+        await readAt(page, sel);
+        const seen = await lineAt(page, sel);
         const tookOver = await page.waitForFunction(() => (window.mks || {}).ready === true, null, { timeout: 10000 }).then(() => true, () => false);
         await page.waitForTimeout(2500);
-        const now = await line();
+        const now = await lineAt(page, sel);
         const tag = `index.html, script.js late, no scroll anchoring, reading ${where}`;
         if (tookOver && Math.abs(now.top - seen.top) <= 4) ok(`${tag}: the line stays put while the page fills in ("${seen.what}" at ${seen.top}px, then ${now.top}px)`);
         else bad(`${tag}: the line ("${seen.what}") moved from ${seen.top}px to ${now.top}px (took over: ${tookOver})`);
@@ -3373,17 +3397,17 @@ async function exerciseCpu(browser, origin) {
         const lit = () => page.evaluate(() => Array.from(document.querySelectorAll('.nav-link.active')).map(a => a.textContent.trim()).join() || 'none');
         const spy = await lit();
         if (spy === 'Experience') ok('the nav highlights the section it landed on'); else bad(`the nav highlights ${spy}, not Experience`);
-        // Work leads to the case studies, and stands for this page's own
-        // projects while the reader is on them. The wheel lets go of the jump.
+        // Case studies leads to a page of its own, and stands for this
+        // page's projects while the reader is on them. The wheel lets go of
+        // the jump.
         await page.mouse.wheel(0, 10);
         await page.evaluate(() => document.getElementById('projects').scrollIntoView({ behavior: 'instant' }));
         await page.waitForTimeout(400);
         const work = await lit();
-        if (work === 'Work') ok('the nav lights Work on this page\'s projects'); else bad(`on #projects the nav lights ${work}, not Work`);
+        if (work === 'Case studies') ok('the nav lights Case studies on this page\'s projects'); else bad(`on #projects the nav lights ${work}, not Case studies`);
 
-        // Find-in-page, from the top, reaches a section not yet drawn. (The
-        // field notes that used to be looked for are in About now, near the
-        // top; the certificates are far down, in Skills & Education.)
+        // Find-in-page, from the top, reaches a section not yet drawn: the
+        // certificates are far down, in Skills & Education.
         await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
         const found = await page.evaluate(() => {
             const heading = document.querySelector('#education .certification:last-child .cert-title');
@@ -3417,7 +3441,7 @@ async function exerciseCpu(browser, origin) {
         await page.goto(`${origin}/index.html`, { waitUntil: 'load' });
         // The journey map still flies with its stops (one column on a phone)
         // as the section around them is drawn.
-        await page.mouse.wheel(0, 300);
+        await page.evaluate(() => document.getElementById('journey').scrollIntoView({ behavior: 'instant' }));
         await page.waitForFunction(() => document.querySelector('#journeyMapFrame svg'), null, { timeout: 5000 }).catch(() => null);
         const readAt = async (i) => {
             await page.evaluate((i) => document.querySelector(`.journey-stop[data-stop="${i}"]`).scrollIntoView({ block: 'center', behavior: 'instant' }), i);

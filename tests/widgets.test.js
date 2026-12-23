@@ -100,7 +100,9 @@ const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
 
     const io = observers.find(o => o.els.some(e => e.hasAttribute('data-widget')));
     assert(!!io && io.els.length === 2 && io.els.every(e => e.hasAttribute('data-widget')), 'Loader: both widget hosts are watched');
-    assert(!!io && /^100%/.test(io.o.rootMargin), `Loader: it starts a screen ahead of them (rootMargin ${io && io.o.rootMargin})`);
+    // Ahead of them, but by less than a screen: the first game is on the
+    // first case study, and a screen ahead fetched it with the first view.
+    assert(!!io && io.o.rootMargin === '300px 0px', `Loader: it starts 300px ahead of them (rootMargin ${io && io.o.rootMargin})`);
     assert(fetched().length === 0, 'Loader: nothing of the widgets is fetched on arrival');
 
     io.cb([{ target: io.els[0], isIntersecting: false }]);

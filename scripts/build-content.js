@@ -28,10 +28,11 @@
 //                       the future
 //   index.html          the JSON-LD block (the Person and the WebSite), the
 //                       hero's at-a-glance strip and the six project cards,
-//                       each between its markers; the links to the newest
-//                       field notes, the certificates and the testimonials
-//                       (none yet), between short ones; and in place, the
-//                       core log's depths and the date it was logged
+//                       each between its markers; the doctorate's block, the
+//                       links to the newest field notes, the certificates
+//                       and the testimonials (none yet), between short
+//                       ones; and in place, the core log's depths and the
+//                       date it was logged
 //   carbon-ai.html, field-report.html, 404.html, brief.html
 //                       the shared shell only (the nav, the closing call to
 //                       action, carbon-ai.html's footer), between its
@@ -187,8 +188,8 @@ function shellLinks(facts, base = '', root = '') {
     const at = href => shellHref(href, base, root);
     return [
         { label: 'Home', href: at('index.html'), page: 'index.html' },
-        { label: 'Case studies', href: at('case-studies.html'), page: 'case-studies.html' },
         { label: 'Research', href: at('research.html'), page: 'research.html' },
+        { label: 'Case studies', href: at('case-studies.html'), page: 'case-studies.html' },
         { label: 'CV', href: at(facts.cv), download: true, hook: SHELL_HOOKS.nav.cv },
         { label: 'Contact', href: at('index.html#contact'), hook: SHELL_HOOKS.nav.contact, contact: true }
     ];
@@ -971,10 +972,11 @@ ${cards}
     })();
 
     // The two interactives load on demand: their stylesheet, then their
-    // script (modules/dossier.css and .js), once a host is within a screen
-    // of view. Most visits never scroll that far, so neither is in the
-    // first view. The module needs nothing else on this page; until it has
-    // wired a host, the host shows its summary and hides its controls.
+    // script (modules/dossier.css and .js), once a host is within 300px of
+    // view. The first is on the first case study, about a screen and a half
+    // down, so a whole screen ahead fetched them with the first view. The
+    // module needs nothing else on this page; until it has wired a host,
+    // the host shows its summary and hides its controls.
     (function () {
         var hosts = document.querySelectorAll('[data-widget]');
         if (!hosts.length) return;
@@ -1001,7 +1003,7 @@ ${cards}
             for (var i = 0; i < entries.length; i++) {
                 if (entries[i].isIntersecting) { io.disconnect(); load(); return; }
             }
-        }, { rootMargin: '100% 0px' });
+        }, { rootMargin: '300px 0px' });
         for (var i = 0; i < hosts.length; i++) io.observe(hosts[i]);
     })();
 ${LIGHTBOX_SCRIPT}${PRINT_FOLDS}    </script>`);
@@ -1023,6 +1025,10 @@ ${LIGHTBOX_SCRIPT}${PRINT_FOLDS}    </script>`);
 // ------------------------------------------------------------------
 // research.html
 // ------------------------------------------------------------------
+// The month the PhD's words are written as of, on this page and the homepage.
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const nowAsOf = now => `As of <time datetime="${esc(now.asOf)}">${MONTH_NAMES[Number(now.asOf.slice(5, 7)) - 1]} ${now.asOf.slice(0, 4)}</time>`;
+
 function renderResearch(data) {
     const { research, lenses } = data;
     const lensName = Object.fromEntries(lenses.lenses.map(l => [l.id, l.shortLabel || l.label]));
@@ -1107,10 +1113,9 @@ function renderResearch(data) {
     // do, the month it is written as of, and what it does not claim yet. Only
     // what the public call for the position says (research.json, now; held
     // to the degree in progress by checkNow).
-    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const nowSection = now ? `
         <section class="rs-repro rs-now" id="phd" aria-labelledby="phd-h">
-            <h2 id="phd-h">Now researching <span class="mono-label">&middot; As of <time datetime="${esc(now.asOf)}">${MONTH_NAMES[Number(now.asOf.slice(5, 7)) - 1]} ${now.asOf.slice(0, 4)}</time></span></h2>
+            <h2 id="phd-h">Now researching <span class="mono-label">&middot; ${nowAsOf(now)}</span></h2>
             <p class="rs-now-q">${prose(now.question)}</p>
             <p>${prose(now.why)} ${prose(now.position)}</p>
             <h3>What the work will do</h3>
@@ -2091,6 +2096,24 @@ ${entries}
 }
 
 /**
+ * The homepage's lead: what Moses works on now, between the NOW markers. The
+ * question, the place and the partner are research.json's `now`, which heads
+ * research.html too, so the two pages cannot come to say different things.
+ */
+function renderHomeNow(data) {
+    const { now } = data.research || {};
+    if (!now) return '';
+    return [
+        '<article class="now-card reveal">',
+        `    <p class="panel-label mono-label">Now researching &middot; ${nowAsOf(now)}</p>`,
+        `    <h3>${prose(now.question)}</h3>`,
+        `    <p>${prose(now.why)} ${prose(now.position)}</p>`,
+        '    <a class="project-link" href="research.html#phd" data-analytics="now-to-research">Read what the work will do <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a>',
+        '</article>'
+    ].join('\n');
+}
+
+/**
  * The homepage's field notes: a short link to each of the newest three, in
  * series order, between the NOTES markers. Each is its number, tag and date,
  * its title (the link) and its one line. They were three folds of the whole
@@ -2342,10 +2365,11 @@ function renderProjectCards(data) {
         const head = cs.results[0];
         const p = cs.photo;
         // One photo, lazy, drawn as a thumbnail beside the date and title
-        // (80px, 64px on a phone), so the 480px copy serves 1x and 2x.
+        // (88px, 64px on a phone), so the 480px copy serves 1x and 2x. Its
+        // box keeps its place while style.css holds the photo back.
         return `
                 <article class="project-card reveal" data-project="${esc(cs.id)}">
-                    <img class="project-photo" src="${esc(p.src)}" srcset="${esc(p.thumb)} 480w, ${esc(p.src)} ${p.width}w" sizes="80px" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async">
+                    <div class="project-photo"><img src="${esc(p.src)}" srcset="${esc(p.thumb)} 480w, ${esc(p.src)} ${p.width}w" sizes="88px" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"></div>
                     <div class="project-meta"><span class="mono-label">${esc(cs.period)} &middot; ${esc(cs.location)}</span></div>
                     <h3>${prose(cs.title)}</h3>
                     <div class="project-result${head.verifiable ? ' project-result-checkable' : ''}">
@@ -2492,6 +2516,7 @@ function renderTestimonials(file) {
 }
 
 const homeRegions = (data) => ({
+    NOW: renderHomeNow(data),
     NOTES: renderHomeNotes(data),
     CERTIFICATES: renderCertificates(data.profile),
     TESTIMONIALS: renderTestimonials(data.testimonials)

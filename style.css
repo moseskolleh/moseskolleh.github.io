@@ -172,8 +172,8 @@ section {
 
 /* A title is Newsreader at its one weight, never a made-up bold; the word
    it turns on is its italic, in the accent (.highlight). An h4 is a label
-   under a title, in the text's face. */
-h1, h2, h3 {
+   under a title, in the text's face, bar the journey's stops. */
+h1, h2, h3, .journey-card h4 {
     font-family: var(--font-display);
     font-weight: 500;
     line-height: 1.12;
@@ -1144,9 +1144,8 @@ html.light-mode .nav-link.contact-btn:hover {
 /* ===================================
    SECTION HEADERS
    =================================== */
-/* From 768px the index sits on the title's line, not over it, and the
-   introduction runs to 780px: a line saved in every section, twice where
-   the introduction had wrapped at 640px. */
+/* From 768px the index sits on the title's line, not over it: a line saved
+   in every section. */
 .section-header {
     margin-bottom: 32px;
     position: relative;
@@ -1204,13 +1203,21 @@ html.light-mode .nav-link.contact-btn:hover {
 }
 
 /* ===================================
-   JOURNEY
+   JOURNEY (in About)
    =================================== */
-/* clip: hidden would stop the map staying pinned (old browsers keep it) */
 .journey {
-    background: var(--darker-bg);
-    overflow: hidden;
-    overflow: clip;
+    margin-top: 32px;
+}
+
+.journey-title {
+    font-size: clamp(1.7rem, 3.4vw, 2.2rem);
+}
+
+.journey .section-description {
+    max-width: none;
+    margin: 6px 0 20px;
+    font-size: 0.95rem;
+    line-height: 1.6;
 }
 
 .journey-track {
@@ -1246,7 +1253,7 @@ html.light-mode .nav-link.contact-btn:hover {
     height: 20px;
     border-radius: 50%;
     border: 1px solid var(--primary-green);
-    background: var(--darker-bg);
+    background: var(--dark-bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1283,7 +1290,7 @@ html.light-mode .nav-link.contact-btn:hover {
     margin-bottom: 6px;
 }
 
-.journey-card h3 {
+.journey-card h4 {
     font-size: 1.5rem;
     margin-bottom: 4px;
 }
@@ -1298,7 +1305,8 @@ html.light-mode .nav-link.contact-btn:hover {
 
 .journey-card p {
     color: var(--text-secondary);
-    font-size: 0.96rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
 }
 
 .journey-card strong {
@@ -1679,14 +1687,60 @@ html.js .timeline-date { padding-right: 64px; }
 }
 
 /* ===================================
-   PROJECTS — SIX TEASER CARDS
+   RESEARCH & PROJECTS
    =================================== */
-/* One card per case study, generated from content/projects.json: where and
-   when, the headline result with its basis, the lenses and the tools,
-   and one link to the whole story on case-studies.html. Three across on a
-   desktop, two on a tablet and one on a phone, the photo a thumbnail beside
-   the date and title at every width: as a banner it was a fifth of each
-   card's height, and the section 1.9 screens on a desktop. */
+.projects {
+    background: var(--darker-bg);
+}
+
+.projects .section-header {
+    margin-bottom: 22px;
+}
+
+/* The PhD leads, as the question it asks. */
+.now-card,
+.project-card {
+    background: var(--card-bg);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--border-radius);
+}
+
+.now-card {
+    padding: clamp(16px, 2.4vw, 26px);
+    border-color: var(--line-color);
+}
+
+.now-card h3 {
+    margin: 6px 0 12px;
+    font-size: clamp(1.24rem, 3.4vw, 1.62rem);
+    line-height: 1.25;
+}
+
+.now-card > p:not(.panel-label) {
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+@media (min-width: 900px) {
+    .now-card {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        column-gap: 44px;
+    }
+
+    .now-card .panel-label {
+        grid-column: 1 / -1;
+    }
+
+    .now-card h3 {
+        grid-row: 2 / span 2;
+        margin-bottom: 0;
+    }
+}
+
+/* One card per case study (content/projects.json). */
 .projects-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1701,9 +1755,6 @@ html.js .timeline-date { padding-right: 64px; }
     align-items: start;
     gap: 10px 16px;
     padding: 20px;
-    background: var(--card-bg);
-    border: 1px solid var(--line-soft);
-    border-radius: var(--border-radius);
     transition: border-color 0.3s ease;
 }
 
@@ -1718,12 +1769,25 @@ html.js .timeline-date { padding-right: 64px; }
 
 .project-photo {
     grid-row: 1 / span 2;
-    display: block;
-    width: 88px;
-    height: auto;
     aspect-ratio: 1;
+    overflow: hidden;
     border-radius: 3px;
+    background: var(--card-bg-alt);
+}
+
+.project-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
+}
+
+/* Held until script.js marks the list: a browser's own lazy loading starts
+   over a screen ahead, and fetched all six (123 KB) with the hero. */
+@media screen {
+    html.js .projects-list:not(.near) img {
+        display: none;
+    }
 }
 
 .project-meta {
@@ -1811,7 +1875,6 @@ html.js .timeline-date { padding-right: 64px; }
     color: var(--text-dim);
 }
 
-/* Last in the card and pushed to its foot, so a row's links line up. */
 .project-link {
     align-self: end;
     justify-self: start;
@@ -1846,10 +1909,6 @@ html.js .timeline-date { padding-right: 64px; }
    =================================== */
 /* One section, two panels: the tools with their proof, the areas and the
    frameworks; then the degrees and certificates. */
-.skills {
-    background: var(--darker-bg);
-}
-
 .skills-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1923,9 +1982,8 @@ a.toolkit-proof:hover {
     margin: 18px 0 8px;
 }
 
-/* The areas and the frameworks as runs of names, not rows or pills: eight
-   areas were eight rows on a phone, and ten frameworks four more. The dot
-   trails each name, so a line never starts with one. */
+/* The areas and the frameworks as runs of names, not rows or pills. The
+   dot trails each name, so a line never starts with one. */
 .skills-checklist,
 .frameworks-list {
     list-style: none;
@@ -2934,15 +2992,14 @@ html.js .nojs-note { display: none; }
     position: sticky;
     top: 72px;
     z-index: 2;
-    margin: 0 0 28px;
+    margin: 0 0 20px;
     border: 1px solid var(--line-soft);
     border-radius: var(--border-radius);
     background: var(--card-bg-alt);
     overflow: hidden;
 }
 
-/* The SVG's box, held before it arrives: the empty frame grew ~250px on
-   a phone's first scroll, moving everything below it. */
+/* The SVG's box, held before it arrives, so nothing below it moves. */
 .journey-map-frame {
     overflow: hidden;
     aspect-ratio: 1000 / 726;
@@ -3236,21 +3293,18 @@ html.light-mode .impact-seg-c { background: rgba(34, 139, 34, 0.3); }
 }
 
 /* ===================================
-   FIELD NOTES (in About)
+   FIELD NOTES (under the projects)
    =================================== */
 .fieldnotes {
-    margin-top: 36px;
+    margin-top: 28px;
 }
 
 .fieldnotes .panel-label {
     margin-bottom: 12px;
 }
 
-/* Three notes in a row on a desktop, a list of three on a phone: each its
-   number, tag and date, its title (the link to the note's own page) and its
-   one line, under a rule rather than in a card, so the three links take no
-   more of the page than the three folded notes they replaced. The grid is
-   the testimonials' too. */
+/* Three in a row on a desktop, a list on a phone, each under a rule rather
+   than in a card. The grid is the testimonials' too. */
 .fieldnotes-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3401,7 +3455,7 @@ body.eco-mode .hero-bg-slide:not(.active) {
     }
 
     .journey-stops {
-        gap: 34px;
+        gap: 28px;
     }
 
     .journey-stop {
@@ -3413,9 +3467,7 @@ body.eco-mode .hero-bg-slide:not(.active) {
     }
 }
 
-/* A phone or a tablet: the map sat above the stops and flew out of sight
-   as they came. It is a band now (170px tall at 390px), pinned under the
-   nav bar while they scroll past below it. */
+/* A phone or a tablet: the band, 170px tall at 390px. */
 @media (max-width: 979px) {
     .journey-map-frame {
         width: 100%;   /* or max-height would narrow it, through the ratio */
@@ -3424,7 +3476,7 @@ body.eco-mode .hero-bg-slide:not(.active) {
     }
 }
 
-/* A phone: the stops closer, their text wider (2.25 screens, from 2.7) */
+/* A phone: the stops closer, their text wider. */
 @media (max-width: 599px) {
     .journey-stops {
         gap: 16px;
@@ -3438,7 +3490,7 @@ body.eco-mode .hero-bg-slide:not(.active) {
         padding-bottom: 16px;
     }
 
-    .journey-card h3 {
+    .journey-card h4 {
         font-size: 1.35rem;
     }
 }
@@ -3765,19 +3817,14 @@ html.light-mode .journey-you-readout {
         padding: 14px 16px;
     }
 
-    .project-photo {
-        width: 64px;
-    }
-
     .project-card h3 {
         font-size: 1.22rem;
     }
 }
 
-/* Pointer from the teaser cards to the evidence-shaped case studies, and
-   to the same six projects read for one kind of role: the section's one
-   line of introduction, ruled like a result. */
+/* The cards' line of introduction, ruled like a result. */
 .section-cta {
+    margin: 18px 0;
     padding: 10px 16px;
     border-left: 2px solid var(--accent-color);
     background: var(--card-bg-alt);

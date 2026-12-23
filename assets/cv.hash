@@ -1,4 +1,4 @@
 # Written by npm run cv (scripts/build-cv.js). tests/cv.test.js fails if either
 # line no longer matches: run npm run cv again and commit both files.
-source e655665dcd3ba92d784469478bded9d9879cbf5f733fff5a8a328341ccaf982c  content/, index.html, scripts/cv.html and scripts/build-cv.js as printed
-pdf    0963417d13c01be17b0d1865caa9bcdb7e37dd8508aed9d0f122ac668a9e1316  assets/Moses_Kolleh_Sesay_CV.pdf
+source 6948c90f30b5ea139d633439c9ea5e7c1839b9062af4b055f6fd3820bc7228c9  content/, index.html, scripts/cv.html and scripts/build-cv.js as printed
+pdf    b11187413cc17d8700c3b165c4d0f389a1c0f258a38d23d6a63265ad355c942c  assets/Moses_Kolleh_Sesay_CV.pdf
