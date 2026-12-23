@@ -213,8 +213,16 @@ const facts = (d) => Array.from(d.querySelectorAll('.glance-fact')).map(f => [te
     const links = Array.from(doc.querySelectorAll('#navMenu a'));
     const said = links.map(a => `${text(a)}→${a.getAttribute('href')}`);
     assert(links.length <= 7, `Nav: ${links.length} links, down from twelve (at most seven)`);
-    assert(said.join(' ') === 'Work→case-studies.html About→#about Experience→#experience Research→research.html CV→assets/Moses_Kolleh_Sesay_CV.pdf Contact→#contact',
-        `Nav: Work, About, Experience, Research, CV, Contact (${said.join(', ')})`);
+    assert(said.join(' ') === 'Research→research.html Case studies→case-studies.html About→#about Experience→#experience CV→assets/Moses_Kolleh_Sesay_CV.pdf Contact→#contact',
+        `Nav: Research, Case studies, About, Experience, CV, Contact (${said.join(', ')})`);
+    // It ran Work, About, Experience, Research over a page that ran journey,
+    // about, experience, projects: a reader could not tell from one where
+    // they were in the other. The links that stand for a part of this page
+    // come in the order its parts do.
+    const parts = Array.from(doc.querySelectorAll('main > section')).map(s => s.id);
+    const stands = links.map(a => a.dataset.spy || (a.getAttribute('href')[0] === '#' ? a.getAttribute('href').slice(1) : '')).filter(Boolean);
+    assert(stands.length === 4 && stands.every((id, i) => parts.includes(id) && (!i || parts.indexOf(id) > parts.indexOf(stands[i - 1]))),
+        `Nav: it follows the page (${stands.join(', ')}, over ${parts.join(', ')})`);
     assert(links.every(a => !/\d/.test(text(a))), 'Nav: no numbers in the labels');
     const filled = links.filter(a => a.classList.contains('contact-btn'));
     assert(filled.length === 1 && filled[0].getAttribute('href') === '#contact', 'Nav: Contact is the one button in it');
@@ -271,7 +279,7 @@ const facts = (d) => Array.from(d.querySelectorAll('.glance-fact')).map(f => [te
 // Scroll-spy: the nav lights the part of the page the reader is in
 // ===================================================================
 {
-    const TOPS = { home: 0, journey: 900, about: 2000, experience: 3000, projects: 4000, ecoprompt: 6000, skills: 7000, education: 8000, notes: 9000, contact: 10000 };
+    const TOPS = { home: 0, projects: 900, notes: 2000, about: 2500, journey: 3000, experience: 4500, skills: 6000, education: 6500, ecoprompt: 7500, contact: 8500 };
     const frames = [];
     let y = 0;
     const { window, errors } = run('dark', {
@@ -291,7 +299,11 @@ const facts = (d) => Array.from(d.querySelectorAll('.glance-fact')).map(f => [te
     };
     assert(lit(TOPS.about + 100) === 'About', `Spy: in About, About is lit (${lit(TOPS.about + 100)})`);
     assert(lit(TOPS.experience + 100) === 'Experience', 'Spy: in Experience, Experience is lit');
-    assert(lit(TOPS.projects + 100) === 'Work', `Spy: in this page's projects, Work is lit though it leads to the case studies (${lit(TOPS.projects + 100)})`);
+    assert(lit(TOPS.projects + 100) === 'Case studies', `Spy: in this page's projects, Case studies is lit, though it leads to a page of its own (${lit(TOPS.projects + 100)})`);
+    // The field notes and the journey were lit as About and as nothing: each
+    // is a part of the section it sits in now.
+    assert(lit(TOPS.notes + 100) === 'Case studies' && lit(TOPS.journey + 100) === 'About',
+        `Spy: the field notes count as the projects, and the journey as About (${lit(TOPS.notes + 100)}, ${lit(TOPS.journey + 100)})`);
     assert(lit(TOPS.ecoprompt + 100) === 'none', 'Spy: in a section with no link of its own, nothing is lit');
     assert(lit(TOPS.contact + 100) === 'Contact', 'Spy: in Contact, Contact is lit');
     assert(lit(0) === 'none', 'Spy: on the hero, nothing is lit — and CV and Research never are');

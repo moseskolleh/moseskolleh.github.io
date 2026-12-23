@@ -403,7 +403,7 @@ These are what it could not settle for you.
     `experience[0]` and `education[0]`; `content/research.json` → `now`
     and the `phd-thesis` output. Then `npm run build:content`, `npm run cv`
     and `npm run og`.
-  - *Room:* the homepage is 9.71 of its 9.74 screens on a desktop and the
+  - *Room:* the homepage is 9.63 of its 9.74 screens on a desktop and the
     field report 4.38 of 4.40, so a longer line needs a shorter one beside
     it.
   - *Check:* `npm test` passes, and so does `npm run smoke`'s length check.
@@ -1397,8 +1397,8 @@ keep, and some figures could move to "public" with a link only you have.
     quote writes it: "164 water points" is fine, and is marked like any
     other; "a team of 23" needs a form, `"team of 23"`, on the team-size
     entry in `content/claims.json` (the build names the figure).
-  - *Room:* none, at full length. The homepage is 9.71 of its 9.74 screens
-    at 1440×900 and 16.94 of 17.03 at 390×844. Measured in wave 4, one
+  - *Room:* none, at full length. The homepage is 9.63 of its 9.74 screens
+    at 1440×900 and 16.96 of 17.03 at 390×844. Measured in wave 4, one
     stand-in quote of 200 characters added about 0.38 of a desktop screen
     and 0.40 of a phone screen, so before the first goes in, about a third
     of a screen has to come off the homepage on each; shorter quotes cost
