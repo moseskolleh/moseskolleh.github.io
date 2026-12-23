@@ -3046,7 +3046,7 @@ async function axeHomepageStates(page, view, note, attempt) {
     // press could mend. The press's own scroll jumped to the foot of the
     // page, where #contact, the section above the footer, was skipped (drawn
     // only near the screen), and Firefox sizes a skipped block with
-    // overflow: hidden, as .contact is, without its padding. Drawn a frame
+    // overflow: hidden, as .contact had, without its padding. Drawn a frame
     // later, it took back its 56px above and below (40px on a phone), and
     // the footer moved down 112px (80px). Playwright had pressed the button
     // by then; the release fell on what was now above it, the click went to
@@ -3498,6 +3498,29 @@ async function exerciseCpu(browser, origin) {
         });
         if (!moved.length) ok(`reading back up ${how}, nothing on screen moves as the sections passed are drawn`);
         else bad(`reading back up ${how}, what was on screen moved ${moved.join(', ')}`);
+        await context.close();
+    }
+
+    // To the end, back to the top, then the End key. Contact, the last
+    // section, is never passed, so it is skipped again, at the height the
+    // browser remembers for it. While it hid its overflow, Firefox left its
+    // padding out of that height, and the key stopped 112px short of the
+    // page's end (80px on a phone) as Contact took it back.
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+        const context = await browser.newContext({ viewport: { width, height } });
+        const page = await context.newPage();
+        await page.goto(`${origin}/index.html`, { waitUntil: 'load' });
+        for (const toEnd of [true, false]) {
+            await page.evaluate((toEnd) => scrollTo({ top: toEnd ? document.documentElement.scrollHeight : 0, behavior: 'instant' }), toEnd);
+            await page.waitForTimeout(500);
+        }
+        const skipped = await page.evaluate(() => !document.getElementById('contactForm').checkVisibility({ contentVisibilityAuto: true }));
+        await page.keyboard.press('End');
+        await heldStill(page, 'body > footer', 300, 5000).catch(() => null);
+        const short = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight - scrollY));
+        if (!skipped) bad(`at ${width}px Contact was still drawn at the top of the page, so the End key was not put to the test`);
+        else if (Math.abs(short) <= 1) ok(`at ${width}px the End key reaches the page's end, with Contact seen before and skipped again`);
+        else bad(`at ${width}px the End key stops ${short}px short of the page's end, with Contact seen before and skipped again`);
         await context.close();
     }
 
